@@ -81,8 +81,8 @@ class FrequencyConversionTests(unittest.TestCase):
         app=ResearchApp(ROOT,offline=True)
         try:
             catalog=app.catalog()
-            gdp=next(r for r in catalog['runs'] if r['name']=='t1-GDPC1-live')
-            cpi=next(r for r in catalog['runs'] if r['name']=='t1-CPIAUCSL-live')
+            gdp=next(r for r in catalog['runs'] if r['name']=='baseline-GDPC1')
+            cpi=next(r for r in catalog['runs'] if r['name']=='baseline-CPIAUCSL')
             request=dict(selections=[dict(run_id=gdp['id'],vintage='2026-07-30'),
                                      dict(run_id=cpi['id'],vintage='2026-09-11')],
                          start='2026-01-01',end='2026-06-01',conversion_methods=['native','average'])

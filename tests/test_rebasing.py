@@ -70,8 +70,8 @@ class RebasingTests(unittest.TestCase):
         app=ResearchApp(ROOT,offline=True)
         try:
             catalog=app.catalog()
-            gdp=next(r for r in catalog['runs'] if r['name']=='t1-GDPC1-live')
-            bea=next(r for r in catalog['runs'] if r['series_id']=='BEA_GDP')
+            gdp=next(r for r in catalog['runs'] if r['name']=='baseline-GDPC1')
+            bea=next(r for r in catalog['runs'] if r['name']=='baseline-BEA_GDP')
             request=dict(selections=[dict(run_id=gdp['id'],vintage='2026-07-30'),
                                      dict(run_id=bea['id'],vintage='snapshot')],
                          start='2026-01-01',end='2026-04-01',base_date='2026-01-01')

@@ -59,8 +59,8 @@ class SavedPairTests(unittest.TestCase):
         app=ResearchApp(ROOT,offline=True)
         try:
             catalog=app.catalog()
-            gdp=next(r for r in catalog['runs'] if r['name']=='t1-GDPC1-live')
-            unemployment=next(r for r in catalog['runs'] if r['name']=='t1-UNRATE-live')
+            gdp=next(r for r in catalog['runs'] if r['name']=='baseline-GDPC1')
+            unemployment=next(r for r in catalog['runs'] if r['name']=='baseline-UNRATE')
             request=dict(selections=[dict(run_id=gdp['id'],vintage='2026-07-30'),
                                      dict(run_id=unemployment['id'],vintage='2026-09-04')],
                          start='2026-01-01',end='2026-04-01')

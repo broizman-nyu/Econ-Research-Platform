@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from econ_research.fred import ResearchError, decode_response
 from econ_research.local_app import ResearchApp, server_for
-from econ_research.revisions import compare_vintages, verified_gdpc1_revision, latest_gdpc1_revision
+from econ_research.revisions import BUNDLED_SAMPLE_PATH, compare_vintages, verified_gdpc1_revision, latest_gdpc1_revision
 from econ_research.storage import replay
 from econ_research.normalize import normalize
 try:
@@ -26,7 +26,7 @@ except ModuleNotFoundError:
 class RevisionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.snapshot_id, cls.payload, cls.normalized = replay(ROOT / "exports/gdpc1-live/snapshot.json")
+        cls.snapshot_id, cls.payload, cls.normalized = replay(ROOT / BUNDLED_SAMPLE_PATH)
 
     def test_independent_raw_decimal_arithmetic(self):
         report = verified_gdpc1_revision(ROOT)

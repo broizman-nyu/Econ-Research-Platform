@@ -47,8 +47,8 @@ class ScatterTests(unittest.TestCase):
         app=ResearchApp(ROOT,offline=True)
         try:
             catalog=app.catalog()
-            fred=next(r for r in catalog['runs'] if r['name']=='t1-UNRATE-live')
-            bls=next(r for r in catalog['runs'] if r['series_id']=='LNS14000000')
+            fred=next(r for r in catalog['runs'] if r['name']=='baseline-UNRATE')
+            bls=next(r for r in catalog['runs'] if r['name']=='baseline-CES0000000001')
             request=dict(selections=[dict(run_id=fred['id'],vintage='2026-09-04'),
                                      dict(run_id=bls['id'],vintage='snapshot')],
                          start='2026-01-01',end='2026-04-01')
@@ -56,7 +56,7 @@ class ScatterTests(unittest.TestCase):
                 data=app.compare_saved_pair(request)
             self.assertEqual(data['scatter']['paired_count'],4)
             self.assertEqual(data['scatter']['x_series_id'],'UNRATE')
-            self.assertEqual(data['scatter']['y_series_id'],'LNS14000000')
+            self.assertEqual(data['scatter']['y_series_id'],'CES0000000001')
             self.assertEqual(data['series'][0]['vintage'],'2026-09-04')
             self.assertIsNone(data['series'][1]['vintage'])
             self.assertIn('retrieval snapshot',data['series'][1]['vintage_kind'])
