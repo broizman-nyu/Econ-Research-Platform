@@ -41,7 +41,26 @@ function providerReady(providerName) {
   return info ? Boolean(info.ready) : !catalog.offline;
 }
 
+function showDatabase(info) {
+  const label = $("databaseStatus");
+  if (!info?.series) return;
+  const mode = info.running ? "Sync in progress" : info.automatic ? "Automatic sync on" : "Automatic sync off";
+  const checked = info.checked ? ` \u00b7 Last check ${P.timestamp(info.checked)}` : "";
+  const issues = info.failures ? ` \u00b7 ${info.failures} failed checks` : "";
+  label.hidden = false;
+  label.textContent = `SQLite \u00b7 ${info.series} series \u00b7 ${mode}${checked}${issues}`;
+  if (info.retrieved !== catalog.database?.retrieved) {
+    const reload = document.createElement("button");
+    reload.type = "button";
+    reload.className = "text-button";
+    reload.textContent = "New data available. Reload series";
+    reload.onclick = () => location.assign("/?series=" + encodeURIComponent($("series").value));
+    label.append(" ", reload);
+  }
+}
+
 function renderProviderPills() {
+  showDatabase(catalog.database);
   const box = $("providerPills");
   if (!box || !catalog?.providers) {
     return;
@@ -145,7 +164,7 @@ $("openFullExplanation").onclick = () => selectTab("learn", true);
 
 function savedText(run) {
   const entry = catalog.series.find((s) => s.id === run.series_id);
-  const tag = run.bundled ? "[Baseline] " : "";
+  const tag = run.database ? `[SQLite ${run.frequency} \u00b7 ${run.latest}] ` : run.bundled ? "[Baseline] " : "";
   const calcLabel = entry?.calculations.find((c) => c.id === run.calculation)?.label || "Original level";
   return `${tag}${P.date(run.start)} → ${P.date(run.end)} · ${calcLabel} · Retrieved ${P.timestamp(
     run.retrieved_at?.at(-1) || run.created_at
@@ -305,11 +324,13 @@ function savedChoices() {
   controls(false);
 }
 
-async function openSaved(apply = true, forceCalculation = null) {
+async function openSaved(apply = true, forceCalculation = null, asOf = null) {
   const id = $("saved").value;
-  if (!id) return;
+  if (!id && !asOf) return;
+  const request = asOf ? { series_id: $("series").value, as_of: asOf } : { run_id: id };
+  source = await job("/api/open", request, "Loading verified local data...");
+  $("saved").value = source.run_id;
   savedCaption();
-  source = await job("/api/open", { run_id: id }, "Loading verified local snapshot…");
   $("start").value = source.start;
   $("end").value = source.end;
   $("calculation").value = forceCalculation || source.calculation;
@@ -353,8 +374,8 @@ async function analyze(mode) {
       ...(entry.provider === "BEA" ? { source_frequency: $("nativeFrequency").value } : {}),
     },
     mode === "fresh"
-      ? `Querying official ${entry.provider} endpoint & building Excel/CSV artifacts…`
-      : "Replaying verified snapshot & generating downloadable workbook…"
+      ? `Querying official ${entry.provider} endpoint…`
+      : "Loading verified local observations…"
   );
 
   render(result);
@@ -586,7 +607,7 @@ function renderLearning(example, row) {
     ["Units", r.units],
     ["Frequency", r.frequency],
     ["Seasonal Adjustment", r.seasonal_adjustment],
-    ["Provenance Mode", r.origin === "fresh" ? "Live agency API retrieval" : "Verified local snapshot replay"],
+    ["Provenance Mode", r.origin === "fresh" ? "Live agency API retrieval" : savedRun?.database ? "Verified SQLite observations" : "Verified local snapshot replay"],
     ["Sample Window", `${P.date(r.start)} to ${P.date(r.end)}`],
     [
       "Returned Coverage",
@@ -1326,6 +1347,7 @@ function filterCatalog() {
 }
 
 async function selectAndLoadSeries(seriesId) {
+  if (catalog.database && displayed) catalog = await (await fetch("/api/catalog")).json();
   if (!catalog.series.some((s) => s.id === seriesId)) return;
   if ($("search").value || $("category").value) {
     $("search").value = "";
@@ -1350,6 +1372,10 @@ async function selectAndLoadSeries(seriesId) {
 
 $("search").oninput = filterCatalog;
 $("category").onchange = filterCatalog;
+$("loadAsOf").onclick = attempt(async () => {
+  if (!$("asOf").value) return status("Select an as-of date first.");
+  await openSaved(true, "level", $("asOf").value);
+});
 $("open").onclick = attempt(() => openSaved(true));
 $("apply").onclick = attempt(() => analyze(source ? "saved" : "fresh"));
 $("fetch").onclick = attempt(() => analyze("fresh"));
@@ -1362,10 +1388,11 @@ $("refresh").onclick = attempt(async () => {
   vintageOptions(dates.available_vintages, source?.saved_vintages || []);
   status(`Retrieved ${dates.available_vintages.length} ALFRED vintage dates.`);
 });
-$("series").onchange = () => {
+$("series").onchange = attempt(async () => {
   savedChoices();
   dirty();
-};
+  if (catalog.runs.find((r) => r.id === $("saved").value)?.database) await openSaved(false);
+});
 $("saved").onchange = () => {
   savedCaption();
   controls(false);
@@ -1383,6 +1410,9 @@ document.querySelectorAll(".preset-chip[data-preset]").forEach((btn) => {
     catalog = await (await fetch("/api/catalog")).json();
     renderProviderPills();
     $("end").value = catalog.today;
+    $("asOfSearch").hidden = !catalog.database;
+    $("asOf").value = catalog.today;
+    $("asOf").max = catalog.today;
     $("category").replaceChildren(
       option("", "All sectors & categories"),
       ...[...new Set(catalog.series.map((s) => s.category))].sort().map((c) => option(c, c))
@@ -1406,6 +1436,14 @@ document.querySelectorAll(".preset-chip[data-preset]").forEach((btn) => {
           : catalog.series.find((s) => s.analysis_supported)?.id || "";
 
     await selectAndLoadSeries(initialId);
+    if (catalog.database) {
+      setInterval(async () => {
+        try {
+          const response = await fetch("/api/database");
+          if (response.ok) showDatabase(await response.json());
+        } catch { /* Keep the last confirmed status when disconnected. */ }
+      }, 30000);
+    }
   } catch (e) {
     $("error").textContent = e.message;
     $("error").hidden = false;

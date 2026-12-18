@@ -28,7 +28,7 @@ def code_identity() -> dict:
             'revision_note': 'Source hashes identify this working tree even without a Git commit.'}
 
 
-def retrieve(client: FredClient, query: dict, evidence_kind: str, *, native: bool = False) -> dict:
+def retrieve(client: FredClient, query: dict, evidence_kind: str, *, native: bool = False, vintage_pages=None) -> dict:
     for field in ('start', 'end', 'as_of'):
         iso_date(query[field])
     if native:
@@ -40,7 +40,7 @@ def retrieve(client: FredClient, query: dict, evidence_kind: str, *, native: boo
             raise ResearchError('Legacy schema is GDPC1 only')
     if query['start'] > query['end'] or query['as_of'] > date.today().isoformat():
         raise ResearchError('Invalid range or future as-of date')
-    pages = client.pages('series/vintagedates', {'realtime_start': '1776-07-04', 'realtime_end': query['as_of']}, 'vintage_dates')
+    pages = vintage_pages or client.pages('series/vintagedates', {'realtime_start': '1776-07-04', 'realtime_end': query['as_of']}, 'vintage_dates')
     available = [v for v, _ in page_rows(pages, 'vintage_dates')]
     chosen = choose_vintages(available, query['selection'], query['as_of'])
     groups = {}

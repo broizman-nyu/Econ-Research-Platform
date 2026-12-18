@@ -5394,8 +5394,8 @@
       "description": "An index of real U.S. output in manufacturing, mining, and electric and gas utilities.",
       "economic_concept": "Industrial production tracks physical output in the industrial sector. An index level is neither dollars nor a growth rate; it does not cover the whole economy or replace real GDP.",
       "frequency": "Monthly",
-      "units": "Index 2017=100",
-      "scale": "Index 2017=100",
+      "units": "Index 2022=100",
+      "scale": "Index 2022=100",
       "seasonal_adjustment": "seasonally adjusted",
       "annual_rate_convention": "not annualized",
       "geography": "United States",
@@ -5411,7 +5411,7 @@
         "Source revisions, seasonal-factor updates and methodology changes can alter history. Only the explicitly selected ALFRED vintages are retrieved; the available change-date list is not a complete release calendar."
       ],
       "caveats": [
-        "Monthly; seasonally adjusted. Native units: Index 2017=100. Not annualized.",
+        "Monthly; seasonally adjusted. Native units: Index 2022=100. Not annualized.",
         "No growth rate, difference, imputation or frequency conversion is calculated. Source-published rates are preserved as levels.",
         "Observation periods, provider vintage/change dates and retrieval UTC are distinct. Original source strings and metadata notes are preserved.",
         "Source revisions, seasonal-factor updates and methodology changes can alter history. Only the explicitly selected ALFRED vintages are retrieved; the available change-date list is not a complete release calendar.",
@@ -5435,8 +5435,8 @@
         "M"
       ],
       "display_frequency": "Monthly",
-      "original_units": "Index 2017=100",
-      "transformed_units": "Index 2017=100",
+      "original_units": "Index 2022=100",
+      "transformed_units": "Index 2022=100",
       "annualization_status": "not annualized",
       "indicator_type": "index",
       "already_percentage_change": false,
@@ -11804,7 +11804,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -11857,7 +11857,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -11910,7 +11910,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -11963,7 +11963,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12016,7 +12016,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12069,7 +12069,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12122,7 +12122,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12175,7 +12175,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12228,7 +12228,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12281,7 +12281,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12334,7 +12334,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12387,7 +12387,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12440,7 +12440,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],
@@ -12493,7 +12493,7 @@
       "validation_evidence": [
         {
           "scope": "verified live",
-          "artifact": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx",
+          "artifact": "https://www.newyorkfed.org/microeconomics/hhdc.html",
           "verified_at": "2026-10-13"
         }
       ],

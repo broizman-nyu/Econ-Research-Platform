@@ -65,7 +65,7 @@ def validate_events(events, catalog_ids):
                 "verification_status", "publication_status", "published_at",
                 "provider_data_status", "data_retrieved_at", "series_ids"}
     str_fields = ("id", "name", "category", "agency", "source_url", "source_checked_at",
-                  "date", "time", "reference_period", "stage", "verification_status",
+                  "date", "reference_period", "stage", "verification_status",
                   "publication_status", "provider_data_status")
     for event in events:
         if not isinstance(event, dict) or set(event) != required:
@@ -77,7 +77,14 @@ def validate_events(events, catalog_ids):
             raise ValueError("Noncanonical release date")
         if event["timezone"] not in {EASTERN, None}:
             raise ValueError("Unsupported schedule timezone")
-        datetime.strptime(event["time"], "%H:%M").time()
+        if event["time"] is None:
+            if (event["timezone"] is not None or event["agency"] != "BLS"
+                    or not event["source_url"].startswith("https://www.census.gov/economic-indicators/econcards/assets/pdf/")):
+                raise ValueError("Calendar event is missing a schedule time")
+        elif not isinstance(event["time"], str):
+            raise ValueError("Invalid schedule time")
+        else:
+            datetime.strptime(event["time"], "%H:%M").time()
         if event["timezone"] is not None:
             eastern_utc_offset(day)
         identity = (event["id"], event["reference_period"], event["stage"])
@@ -117,4 +124,4 @@ def calendar_payload(root: Path = ROOT, catalog_ids=None):
     events = [{**e, 'series_ids': list(dict.fromkeys(e['series_ids'] + RELEASE_MAP.get(e['name'], [])))} for e in events]
     validate_events(events, catalog_ids or ())
     return {"schema_version": 1, "scope": document["scope"],
-            "events": sorted(events, key=lambda e: (e["date"], e["time"], e["name"]))}
+            "events": sorted(events, key=lambda e: (e["date"], e["time"] or "99:99", e["name"]))}

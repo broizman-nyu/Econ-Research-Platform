@@ -14,7 +14,7 @@ import urllib.request
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from econ_research.fred import ResearchError, canonical, digest
-from econ_research.local_app import ResearchApp, server_for
+from econ_research.local_app import ResearchApp, server_for, launch_server
 from econ_research.storage import replay, save_snapshot
 from econ_research.views import selection_payload, normalize_view
 from econ_research.transformations import definitions, make_analysis_payload, normalize_transformed
@@ -116,6 +116,24 @@ class LocalAppTests(unittest.TestCase):
                 pass
         with server_for(app, port) as restarted:
             self.assertEqual(restarted.server_port, port)
+
+    def test_launcher_uses_another_loopback_port_only_for_default_conflicts(self):
+        app = ResearchApp(offline=True)
+        self.addCleanup(app.executor.shutdown)
+        with server_for(app, 0) as first, patch("econ_research.local_app.DEFAULT_PORT", first.server_port):
+            with launch_server(app, None) as second:
+                self.assertEqual(second.server_address[0], "127.0.0.1")
+                self.assertNotEqual(second.server_port, first.server_port)
+            with self.assertRaises(OSError):
+                launch_server(app, first.server_port)
+
+    def test_launcher_does_not_mask_other_socket_errors(self):
+        app = ResearchApp(offline=True)
+        self.addCleanup(app.executor.shutdown)
+        with patch("econ_research.local_app.server_for", side_effect=OSError(24, "Too many open files")) as bind:
+            with self.assertRaises(OSError):
+                launch_server(app, None)
+            bind.assert_called_once()
 
     def test_app_run_preserves_transformation_export_contract(self):
         with tempfile.TemporaryDirectory() as tmp:

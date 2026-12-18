@@ -16,6 +16,7 @@ keywords = ["macroeconomics", "fred", "alfred", "bls", "bea", "census", "time-se
 dependencies = [
   "openpyxl>=3.1.5",
   "defusedxml>=0.7.1",
+  "pypdf>=6.10.0",
 ]
 
 [project.scripts]

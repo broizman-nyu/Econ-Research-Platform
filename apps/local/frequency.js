@@ -291,6 +291,7 @@ async function attempt(fn) {
 async function retrieve(mode) {
   if (entries.length < 1) throw new Error("Add at least one indicator slot.");
   invalidate();
+  if (mode === "saved") catalog = await (await fetch("/api/catalog")).json();
 
   for (const entry of entries) {
     const sid = entry.series.value;
@@ -315,7 +316,7 @@ async function retrieve(mode) {
     if (mode === "saved") {
       const candidates = catalog.runs
         .filter((r) => r.series_id === sid)
-        .sort((a, b) => Number(Boolean(b.bundled)) - Number(Boolean(a.bundled)) || b.created_at.localeCompare(a.created_at));
+        .sort((a, b) => Number(b.frequency === entry.source.value) - Number(a.frequency === entry.source.value));
       let opened = null;
       let run = null;
       for (const candidate of candidates) {

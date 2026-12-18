@@ -76,9 +76,9 @@ PROFILES = {'ICSA': {'title': 'Initial Claims',
             'frequency_short': 'M',
             'seasonal_adjustment': 'Seasonally Adjusted',
             'seasonal_adjustment_short': 'SA',
-            'units': 'Index 2017=100',
-            'units_pattern': 'Index\\ 2017=100',
-            'scale': 'Index 2017=100',
+            'units': 'Index 2022=100',
+            'units_pattern': 'Index\\ 2022=100',
+            'scale': 'Index 2022=100',
             'source_agency': 'Board of Governors of the Federal Reserve System (US)',
             'dataset': 'G.17 Industrial Production and Capacity Utilization',
             'geography': 'United States',
@@ -97,7 +97,7 @@ PROFILES = {'ICSA': {'title': 'Initial Claims',
             'caveat': 'Source revisions, seasonal-factor updates and methodology changes can alter history. '
                       'Only the explicitly selected ALFRED vintages are retrieved; the available change-date '
                       'list is not a complete release calendar.',
-            'assumptions': ['Monthly; seasonally adjusted. Native units: Index 2017=100. Not annualized.',
+            'assumptions': ['Monthly; seasonally adjusted. Native units: Index 2022=100. Not annualized.',
                             'No growth rate, difference, imputation or frequency conversion is calculated. '
                             'Source-published rates are preserved as levels.',
                             'Observation periods, provider vintage/change dates and retrieval UTC are '

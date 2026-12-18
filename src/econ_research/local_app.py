@@ -6,6 +6,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from datetime import date
+import errno
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -25,6 +26,9 @@ import openpyxl
 
 from . import bea, bls, census, nyfed
 from .calendar import calendar_payload
+from .database import Database, default_path
+from .sync import Sync
+from .schedules import stored_calendar
 from .catalog import indicators
 from .comparison import (
     M3_BUSINESS_INVESTMENT,
@@ -44,8 +48,8 @@ from .pipeline import ROOT, code_identity, retrieve, retrieve_transformed
 from .recession_context import recession_bands
 from .revisions import compare_vintages, latest_gdpc1_revision
 from .saved_pair import saved_pair_data
-from .storage import replay, save_snapshot
-from .transformations import definitions
+from .storage import replay, save_snapshot, portable_bundle
+from .transformations import definitions, make_analysis_payload, transform_native
 from .unit_rules import display_choices
 from .views import normalize_view, selected_rows, selection_payload
 
@@ -63,6 +67,20 @@ def read_export(path: Path) -> bytes:
     raise ResearchError(
         "Saved download is temporarily unavailable. Try downloading again; existing files are preserved."
     )
+
+
+def download_bytes(folder: Path, name: str) -> bytes:
+    """Build optional workbooks only on demand, from the exact selected result."""
+    if not name.endswith(".xlsx") or (folder / name).is_file():
+        return read_export(folder / name)
+    from .excel_export import build_comparison_workbook_bytes, build_series_workbook_bytes
+    from .transformations import chart_rows
+    if name == "comparison.xlsx":
+        return build_comparison_workbook_bytes(json.loads(read_export(folder / "comparison.json")))
+    data = json.loads(read_export(folder / "normalized.json"))
+    run = json.loads(read_export(folder / "run.json"))
+    rows = chart_rows(data) if data["schema_version"] == 3 else None
+    return build_series_workbook_bytes(data, run, chart_rows=rows)
 
 
 def _runtime_versions() -> dict[str, str]:
@@ -86,8 +104,10 @@ class ResearchApp:
     MAX_COMPARISON_EXPORTS = 64
     MAX_SNAPSHOTS = 256
 
-    def __init__(self, root: Path = ROOT, *, offline: bool = False, render: bool = False):
+    def __init__(self, root: Path = ROOT, *, offline: bool = False, render: bool = False, db: Database | None = None):
         self.root = root
+        self.db = db
+        self.sync = None
         self.offline = offline
         self.render = render
         self.runs: dict[str, Path] = {}
@@ -117,6 +137,8 @@ class ResearchApp:
                             if not entry.is_dir():
                                 continue
                             name = entry.name
+                            if self.db and not (exports_dir / name / ".sql-managed").is_file():
+                                continue
                             try:
                                 mtime_ns = entry.stat().st_mtime_ns
                             except OSError:
@@ -145,6 +167,8 @@ class ResearchApp:
                         self.comparisons.pop(cid, None)
                         shutil.rmtree(folder, ignore_errors=True)
 
+            if self.db:
+                return  # The original snapshot directory contains pre-migration evidence.
             snaps_dir = self.root / "data" / "snapshots"
             if snaps_dir.is_dir():
                 snap_files: list[tuple[int, str, Path]] = []
@@ -374,6 +398,15 @@ class ResearchApp:
             )
         )
 
+        sql_runs = self.db.runs() if self.db else []
+        series = self._series_coverage(sql_runs)
+        if self.db:
+            # Prefer the default native BEA frequency. Keep other frequencies selectable.
+            sql_runs.sort(key=lambda r: (
+                not r["current"], r["series_id"] in bea.PROFILES and
+                r["frequency"] != bea.PROFILES[r["series_id"]].get("frequency_short", "Q")
+            ))
+            runs = sql_runs + runs
         saved_comparisons = []
         for dname in dir_names:
             match = re.fullmatch(r"comparison-([a-f0-9]{32})", dname)
@@ -426,17 +459,80 @@ class ResearchApp:
             providers=self.provider_status(),
             runs=runs,
             saved_comparisons=saved_comparisons,
-            series=indicators(),
+            series=series,
+            database=self.database_status(),
         )
 
-    def source(self, run_id: str):
+    @staticmethod
+    def _series_coverage(sql_runs):
+        series = indicators()
+        if sql_runs:
+            by_id = {s["id"]: s for s in series}
+            for entry in sql_runs:
+                sid = entry["series_id"]
+                if sid in by_id and entry["current"]:
+                    by_id[sid].setdefault("latest_observation", entry["latest"])
+        return series
+
+    def release_calendar(self):
+        if self.db:
+            data = stored_calendar(self.db, self.root)
+        else:
+            data = calendar_payload(self.root, [s["id"] for s in indicators()])
+        series = self._series_coverage(self.db.runs() if self.db else [])
+        linked = {sid for event in data["events"] for sid in event["series_ids"]}
+        data["series"] = [{k: item.get(k) for k in ("id", "name", "analysis_supported", "latest_observation")}
+                          for item in series if item["id"] in linked]
+        data.update(automatic=bool(self.sync), offline=self.offline,
+                    interval_hours=self.sync.interval // 3600 if self.sync else None)
+        return data
+
+    def database_status(self):
+        if not self.db:
+            return None
+        with self.db.connect() as conn:
+            row = conn.execute("""SELECT count(DISTINCT series_id), max(retrieved),
+                (SELECT max(checked_at) FROM ingestion_log WHERE status IN ('updated','unchanged','failed'))
+                FROM captures WHERE legacy=0""").fetchone()
+            errors = conn.execute("""SELECT count(*) FROM (
+                SELECT status,row_number() OVER (PARTITION BY series_id ORDER BY checked_at DESC) AS rank
+                FROM ingestion_log WHERE status IN ('updated','unchanged','failed')
+            ) WHERE rank=1 AND status='failed'""").fetchone()[0]
+        return dict(series=row[0], retrieved=row[1], checked=row[2], failures=errors,
+                    automatic=bool(self.sync), running=bool(self.sync and self.sync.running))
+
+    def revisions(self):
+        if self.db:
+            saved = self.db.latest("GDPC1", revisions=True)
+            if saved:
+                cid, _, data = self.db.read(saved["run_id"])
+                return compare_vintages(data, cid)
+        return latest_gdpc1_revision(self.root)
+
+    def source(self, run_id: str, *, header_only=False):
+        if self.db and run_id not in self.runs:
+            return self.db.read(run_id, header_only=header_only)
         path = self.runs.get(run_id)
         if path is None:
             raise ResearchError("Saved run is unavailable. Refresh the saved-run list.")
         return replay(path)
 
+    def open_request(self, request: dict) -> dict:
+        if "as_of" not in request:
+            return self.describe(request.get("run_id"))
+        sid = request.get("series_id")
+        if not self.db or sid not in PROFILES:
+            raise ResearchError("Choose a stored FRED series for an as-of search.")
+        bound = iso_date(request["as_of"])
+        capture = self.db.latest(sid, as_of=bound)
+        if not capture:
+            raise ResearchError("No stored ALFRED vintage on or before that date.")
+        result = self.describe(capture["run_id"])
+        result["selected_vintages"] = [capture["vintage"]]
+        return result
+
     def describe(self, run_id: str) -> dict:
-        _, payload, data = self.source(run_id)
+        _, payload, data = self.source(run_id, header_only=True)
         if payload.get("schema_version") in (5, 6, 7, 8):
             return dict(
                 run_id=run_id,
@@ -500,6 +596,8 @@ class ResearchApp:
         if checked != normalized:
             raise ResearchError("Saved GDP revision refresh did not reproduce.")
         report = compare_vintages(checked, snapshot_id)
+        if self.db:
+            self.db.ingest(payload)
         report["refresh_checked_at"] = utc_now()
         report["refresh_note"] = (
             f"Latest returned GDPC1 change date: {report['later_vintage']}. "
@@ -529,6 +627,7 @@ class ResearchApp:
             raise ResearchError("Calculation is not supported for this series.")
 
         mode = request.get("mode")
+        sql = self.db and mode == "saved" and request.get("run_id") not in self.runs
         vintage = request.get("vintage", "latest")
         if mode == "fresh":
             query = dict(start=start, end=end, as_of=date.today().isoformat(), selection=vintage)
@@ -540,23 +639,41 @@ class ResearchApp:
             )
             parent_path, _ = save_snapshot(payload, self.root / "data/snapshots")
             parent_id, payload, _ = replay(parent_path)
+            if self.db:
+                self.db.ingest(payload)
         elif mode == "saved":
-            parent_id, payload, _ = self.source(request.get("run_id"))
+            parent_id, payload, header = self.source(request.get("run_id"), header_only=True)
             if payload["series_id"] != sid:
                 raise ResearchError("Saved run belongs to a different series. Open a matching saved run.")
         else:
             raise ResearchError("Choose saved data or an explicit fresh retrieval.")
 
-        available = [v for v, _ in page_rows(payload["vintage_pages"], "vintage_dates")]
+        available = (header["available_vintages"] if sql else
+                     [v for v, _ in page_rows(payload["vintage_pages"], "vintage_dates")])
         chosen = choose_vintages(available, vintage, payload["query"]["as_of"])
         if len(chosen) != 1:
             raise ResearchError("Select one vintage per chart and download.")
 
         view = selection_payload(payload, parent_id, start, end, chosen[0], calc)
-        snapshot, data = save_snapshot(view, self.root / "data/snapshots")
-        snapshot_id, frozen, checked = replay(snapshot)
-        if checked != data:
-            raise ResearchError("Saved selection did not reproduce.")
+        bundle = None
+        if sql:
+            selected = chosen[0]
+            if calc == "level":
+                _, _, data = self.db.read(request["run_id"], start, end, selected)
+            else:
+                # Include the native lag history so a cropped chart replays identically.
+                _, _, native = self.db.read(request["run_id"], vintage=selected)
+                analysis = make_analysis_payload(view, start, end, [calc], calc, parent_snapshot_id=parent_id)
+                if not native["query"]["start"] <= start <= end <= native["query"]["end"]:
+                    raise ResearchError("Dates exceed the stored range.")
+                data = transform_native(native, analysis["analysis"])
+            snapshot_id, bundle = portable_bundle(view, data)
+            frozen = bundle["payload"]
+        else:
+            snapshot, data = save_snapshot(view, self.root / "data/snapshots")
+            snapshot_id, frozen, checked = replay(snapshot)
+            if checked != data:
+                raise ResearchError("Saved selection did not reproduce.")
 
         result_id = uuid4().hex
         output = self.root / "exports" / f"app-{sid}-{result_id}"
@@ -567,7 +684,7 @@ class ResearchApp:
             evidence_kind=payload["evidence_kind"],
             question="Inspect selected series, dates, vintage and calculation.",
             snapshot_id=snapshot_id,
-            snapshot_file=str(snapshot.resolve()),
+            **({} if bundle else {"snapshot_file": str(snapshot.resolve())}),
             normalized_sha256=frozen["normalized_sha256"],
             started_at=utc_now(),
             runtime_versions=_runtime_versions(),
@@ -588,7 +705,9 @@ class ResearchApp:
                 derived_sha256=data["derived_sha256"],
             )
 
-        export_outputs(data, run, output, render=self.render)
+        export_outputs(data, run, output, xlsx=self.db is None, render=self.render, bundle=bundle)
+        if self.db:
+            atomic_write_bytes(output / ".sql-managed", b"")
         rows = selected_rows(data)
         meta = data["metadata"][chosen[0]]
         spec = definitions(sid).get(calc)
@@ -691,7 +810,10 @@ class ResearchApp:
             payload = connector.fetch(sid, start, end, self.root / "data", **env_kw, **freq_kw)
             parent_id = None
         elif mode == "saved":
-            parent_id, payload, _ = self.source(request.get("run_id"))
+            if self.db and request.get("run_id") not in self.runs:
+                parent_id, payload, data = self.db.read(request["run_id"], start, end)
+            else:
+                parent_id, payload, _ = self.source(request.get("run_id"))
             if payload.get("provider") != provider or payload["series_id"] != sid:
                 raise ResearchError("Saved run belongs to a different provider or series.")
             expected_freq = payload.get("native_frequency", payload["profile"].get("frequency_short", "Q"))
@@ -706,10 +828,17 @@ class ResearchApp:
         else:
             raise ResearchError("Choose saved data or an explicit fresh retrieval.")
 
-        snapshot, data = save_snapshot(payload, self.root / "data/snapshots")
-        snapshot_id, frozen, checked = replay(snapshot)
-        if checked != data:
-            raise ResearchError("Saved selection did not reproduce.")
+        bundle = None
+        if self.db and mode == "saved" and request.get("run_id") not in self.runs:
+            snapshot_id, bundle = portable_bundle(payload, data)
+            frozen = bundle["payload"]
+        else:
+            snapshot, data = save_snapshot(payload, self.root / "data/snapshots")
+            snapshot_id, frozen, checked = replay(snapshot)
+            if checked != data:
+                raise ResearchError("Saved selection did not reproduce.")
+            if self.db and mode == "fresh":
+                self.db.ingest(payload)
 
         result_id = uuid4().hex
         output = self.root / "exports" / f"app-{sid}-{result_id}"
@@ -720,7 +849,7 @@ class ResearchApp:
             command=f"app-{mode}",
             evidence_kind=payload["evidence_kind"],
             snapshot_id=snapshot_id,
-            snapshot_file=str(snapshot.resolve()),
+            **({} if bundle else {"snapshot_file": str(snapshot.resolve())}),
             normalized_sha256=frozen["normalized_sha256"],
             started_at=utc_now(),
             source_sha256=code_identity()["source_sha256"],
@@ -731,7 +860,9 @@ class ResearchApp:
             data_origin=mode,
             replay_network_access=False,
         )
-        export_outputs(data, run, output, render=self.render)
+        export_outputs(data, run, output, xlsx=self.db is None, render=self.render, bundle=bundle)
+        if self.db:
+            atomic_write_bytes(output / ".sql-managed", b"")
 
         meta = data["metadata"]["snapshot"]
         rows = data["observations"]
@@ -851,7 +982,9 @@ class ResearchApp:
 
         comparison_id = uuid4().hex
         output = self.root / "exports" / f"comparison-{comparison_id}"
-        export_comparison(data, output, recession_bands=bands)
+        export_comparison(data, output, recession_bands=bands, xlsx=self.db is None)
+        if self.db:
+            atomic_write_bytes(output / ".sql-managed", b"")
         self.comparisons[comparison_id] = output
         self._prune_exports()
         return dict(
@@ -892,9 +1025,9 @@ class ResearchApp:
         )
 
     def pair_run(self, run_id: str) -> dict:
-        if run_id not in self.runs:
+        if not self.db and run_id not in self.runs:
             self.catalog()
-        snapshot_id, payload, data = self.source(run_id)
+        snapshot_id, payload, data = self.source(run_id, header_only=True)
         if payload.get("evidence_kind") != "live API":
             raise ResearchError("Only saved live-source runs can be compared.")
         metadata = data["metadata"]
@@ -919,9 +1052,13 @@ class ResearchApp:
             run_id, vintage = choice.get("run_id"), choice.get("vintage")
             if not isinstance(run_id, str) or not isinstance(vintage, str):
                 raise ResearchError("Choose a saved run and its saved vintage for each series.")
-            if run_id not in self.runs:
+            if not self.db and run_id not in self.runs:
                 self.catalog()
-            snapshot_id, payload, data = self.source(run_id)
+            from_sql = self.db and run_id not in self.runs
+            if from_sql:
+                snapshot_id, payload, data = self.db.read(run_id, vintage=None if vintage == "snapshot" else vintage)
+            else:
+                snapshot_id, payload, data = self.source(run_id)
             sid = payload["series_id"]
             if payload.get("evidence_kind") != "live API" or not catalog_by_id.get(sid, {}).get("analysis_supported"):
                 raise ResearchError("Choose a supported saved live-source series.")
@@ -935,15 +1072,12 @@ class ResearchApp:
             else:
                 if vintage not in data["metadata"]:
                     raise ResearchError("This vintage has no saved observations; choose a retrieved vintage.")
-                view = selection_payload(
-                    payload,
-                    snapshot_id,
-                    payload["query"]["start"],
-                    payload["query"]["end"],
-                    vintage,
-                    "level",
-                )
-                chosen = normalize_view(view)
+                if from_sql:
+                    chosen = data
+                else:
+                    view = selection_payload(payload, snapshot_id, payload["query"]["start"],
+                                             payload["query"]["end"], vintage, "level")
+                    chosen = normalize_view(view)
                 meta = chosen["metadata"][vintage]
                 vintage_date = vintage
                 vintage_kind = "ALFRED series change date"
@@ -1071,7 +1205,10 @@ CONTENT_TYPES = {
 }
 
 
-def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
+DEFAULT_PORT = 8765
+
+
+def server_for(app: ResearchApp, port: int = DEFAULT_PORT) -> ResearchHTTPServer:
     assets = ROOT / "apps/local"
 
     class Handler(BaseHTTPRequestHandler):
@@ -1164,19 +1301,21 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
                 )
             mint_cookie = self.has_valid_header_token() and not self.has_valid_cookie()
 
+            if path == "/api/database":
+                return self.send(app.database_status() or {}, set_session_cookie=mint_cookie)
             if path == "/api/catalog":
                 return self.send(app.catalog(), set_session_cookie=mint_cookie)
             if path == "/api/calendar":
                 try:
                     return self.send(
-                        calendar_payload(app.root, [s["id"] for s in indicators()]),
+                        app.release_calendar(),
                         set_session_cookie=mint_cookie,
                     )
                 except (ResearchError, ValueError, KeyError, OSError) as exc:
                     return self.send({"message": f"Release calendar validation failed: {exc}"}, status=500)
             if path == "/api/revisions":
                 try:
-                    return self.send(latest_gdpc1_revision(app.root), set_session_cookie=mint_cookie)
+                    return self.send(app.revisions(), set_session_cookie=mint_cookie)
                 except ResearchError as exc:
                     return self.send({"message": str(exc)}, status=404)
 
@@ -1217,7 +1356,7 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
                     )
                     try:
                         return self.send(
-                            read_export(comparison / name),
+                            download_bytes(comparison, name),
                             mime,
                             filename=name,
                             set_session_cookie=mint_cookie,
@@ -1245,7 +1384,7 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
                         )
                         download_name = f"{data['series_id']}-{match[2]}{Path(name).suffix}"
                         return self.send(
-                            read_export(output / name),
+                            download_bytes(output, name),
                             mime,
                             filename=download_name,
                             set_session_cookie=mint_cookie,
@@ -1269,7 +1408,7 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
 
                 if self.path == "/api/open":
                     return self.send(
-                        app.submit(lambda b: app.describe(b.get("run_id")), body),
+                        app.submit(app.open_request, body),
                         set_session_cookie=mint_cookie,
                     )
                 if self.path == "/api/analyze":
@@ -1296,33 +1435,95 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
     return ResearchHTTPServer(("127.0.0.1", port), Handler)
 
 
+def launch_server(app: ResearchApp, port: int | None) -> ResearchHTTPServer:
+    """Respect an explicit port. Otherwise let the OS assign a free port on conflict."""
+    if port is not None:
+        return server_for(app, port)
+    try:
+        return server_for(app, DEFAULT_PORT)
+    except OSError as exc:
+        if exc.errno not in (errno.EADDRINUSE, errno.EACCES, 10048, 10013):
+            raise
+    return server_for(app, 0)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8765, help="Localhost port (default: 8765)")
+    parser.add_argument("--port", type=int, help="Require a specific localhost port, or 0 for any free port")
+    parser.add_argument("--open-browser", action="store_true", help="Open the authenticated local app at startup")
     parser.add_argument(
         "--offline",
         action="store_true",
         help="Disable live network retrieval and use saved/bundled snapshots only",
     )
     parser.add_argument("--render-workbook", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--database", type=Path, default=default_path(ROOT))
+    parser.add_argument("--calendar-only", action="store_true", help="Refresh only release calendars and exit")
+    parser.add_argument("--sync", action="store_true", help="Refresh due series and exit")
+    parser.add_argument("--series", nargs="+", help="Restrict sync to the specified series IDs")
+    parser.add_argument("--force", action="store_true", help="Check now even if recently refreshed")
+    parser.add_argument("--import-only", action="store_true", help="Import verified local data without network access")
+    parser.add_argument("--no-auto-sync", action="store_true", help="Enable manual live requests only")
+    parser.add_argument("--sync-hours", type=int, default=6, help="Hours between automatic checks (default 6)")
     args = parser.parse_args(argv)
-    app = ResearchApp(offline=args.offline, render=args.render_workbook)
+    if args.calendar_only:
+        if args.series:
+            parser.error("--calendar-only cannot be combined with --series")
+        args.sync = True
+    if args.port is not None and not 0 <= args.port <= 65535:
+        parser.error("--port must be in the range 0 to 65535")
+    if args.sync_hours < 1 or (args.sync and (args.offline or args.import_only)):
+        parser.error("Choose a positive interval and use --sync only in live mode.")
+    if (args.series or args.force) and not args.sync:
+        parser.error("--series and --force require --sync")
+    if args.series and set(args.series) - {i["id"] for i in indicators() if i["analysis_supported"]}:
+        parser.error("Unknown or unsupported series ID.")
+    db = Database(args.database)
+    imported = db.migrate(ROOT, retry_rejected=args.import_only)
+    print(f"SQLite {db.path} | Local import {imported}", flush=True)
+    if args.import_only:
+        return 0
+    app = ResearchApp(offline=args.offline, render=args.render_workbook, db=db)
+    if args.sync or not (args.no_auto_sync or args.offline):
+        app.sync = Sync(app, args.sync_hours)
+    if args.sync:
+        summary = app.sync.run(args.series, force=args.force, calendar_only=args.calendar_only)
+        print(json.dumps(summary), flush=True)
+        if "unavailable" in summary.get("calendar", {}).values():
+            return 1
+        return int(bool(summary.get("failed") or summary.get("busy") or (args.series and summary.get("unconfigured"))))
+
     try:
-        with server_for(app, args.port) as server:
+        try:
+            server = launch_server(app, args.port)
+        except OSError as exc:
+            requested = DEFAULT_PORT if args.port is None else args.port
+            print(f"Could not start the local server (requested port {requested}): {exc}. "
+                  "Try --port 0 to request a free port.", flush=True)
+            return 2
+        with server:
+            if args.port is None and server.server_port != DEFAULT_PORT:
+                print(f"Port {DEFAULT_PORT} is unavailable. Using local port {server.server_port}.", flush=True)
             launch_url = f"http://127.0.0.1:{server.server_port}/#token={app.token}"
             print(
                 f"U.S. Macroeconomic Research Platform: {launch_url} (Ctrl+C to stop)",
                 flush=True,
             )
+            if args.open_browser:
+                import webbrowser
+                try:
+                    opened = webbrowser.open(launch_url)
+                except (OSError, webbrowser.Error):
+                    opened = False
+                if not opened:
+                    print("Open the launch URL above in your browser.", flush=True)
+            if app.sync:
+                threading.Thread(target=app.sync.background, daemon=True, name="agency-sync").start()
             server.serve_forever()
     except KeyboardInterrupt:
         print("Local server stopped.", flush=True)
-    except OSError:
-        print(
-            f"Cannot bind to port {args.port}. Stop any running instance or specify --port <PORT>.",
-            flush=True,
-        )
-        return 2
     finally:
+        if app.sync:
+            app.sync.shutdown()
         app.executor.shutdown(wait=True)
     return 0

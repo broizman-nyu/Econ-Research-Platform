@@ -167,12 +167,15 @@ def completed_output_bytes(path: Path) -> bytes:
     raise ResearchError("Unable to read output artifact.")
 
 
-def export_outputs(data: dict, run: dict, output: Path, *, xlsx: bool = True, render: bool = False) -> dict:
+def export_outputs(data: dict, run: dict, output: Path, *, xlsx: bool = True, render: bool = False, bundle: dict | None = None) -> dict:
     """Write normalized JSON, CSV, SVG, HTML preview, and Excel workbook into a new output directory."""
     timer = time.perf_counter()
     output.mkdir(parents=True, exist_ok=False)
 
-    if "snapshot_file" in run:
+    if bundle is not None:
+        atomic_write_bytes(output / "snapshot.json", canonical(bundle))
+        run = {**run, "portable_snapshot": "snapshot.json"}
+    elif "snapshot_file" in run:
         atomic_write_bytes(output / "snapshot.json", Path(run["snapshot_file"]).read_bytes())
         run = {**run, "portable_snapshot": "snapshot.json"}
 

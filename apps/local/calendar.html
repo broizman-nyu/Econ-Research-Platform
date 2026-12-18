@@ -33,10 +33,9 @@
       <div class="eyebrow">Verified Federal Statistical Schedule</div>
       <h1>U.S. Economic Release calendar</h1>
       <p id="scope" class="muted"></p>
-      <div class="calendar-note">
-        Scheduled timestamps reflect verified BLS, BEA, and U.S. Census Bureau release calendars (Eastern Time where
-        published). Check indicators on any release below to open them directly in the Release Monitor or Indicator
-        Workbench.
+      <div class="calendar-note" role="status">
+        <strong id="scheduleStatus">Loading saved schedule...</strong>
+        <div id="sourceStatus"></div>
       </div>
     </section>
 
@@ -61,6 +60,7 @@
       <div class="calendar-navigation">
         <button id="previousMonth" type="button" class="secondary">← Previous Month</button>
         <button id="nextMonth" type="button" class="secondary">Next Month →</button>
+        <button id="thisMonth" type="button" class="secondary">This Month</button>
         <button id="allDates" type="button" class="secondary">All Verified Dates</button>
         <span id="monthLabel" class="badge badge-saved" role="status">All verified dates</span>
 

@@ -327,7 +327,7 @@ def comparison_svg(data: dict, recession_bands: list[dict] | None = None) -> str
     return '\n'.join(out)
 
 
-def export_comparison(data: dict, output: Path, *, recession_bands: list[dict] | None = None) -> None:
+def export_comparison(data: dict, output: Path, *, xlsx: bool = True, recession_bands: list[dict] | None = None) -> None:
     import io
     from .io_safety import atomic_write_bytes, atomic_write_text
     output.mkdir(parents=True, exist_ok=False)
@@ -349,4 +349,5 @@ def export_comparison(data: dict, output: Path, *, recession_bands: list[dict] |
         writer.writerow(['Observation date', *[s['series_id']+' ['+s['original_units']+']' if data.get('comparison_kind')=='frequency' else s['series_id'] for s in data['series']]])
         writer.writerows([row['observation_date'], *(row['values'][sid] for sid in ids)] for row in data['native_rows'])
         atomic_write_text(output / 'comparison-native.csv', nbuf.getvalue(), encoding='utf-8-sig')
-    write_comparison_xlsx(data, output / 'comparison.xlsx')
+    if xlsx:
+        write_comparison_xlsx(data, output / 'comparison.xlsx')

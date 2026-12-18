@@ -2,7 +2,7 @@
 
 An offline-first, vintage-aware U.S. macroeconomic data engineering and analytics workbench integrating **215 national indicators** across five official statistical and central bank sources (**FRED/ALFRED**, **BLS**, **BEA NIPA**, **U.S. Census Bureau**, and the **Federal Reserve Bank of New York**).
 
-Built with a **zero-external-framework Python backend** (`src/econ_research/` + `openpyxl`) and a **zero-build vanilla ES6 browser workbench** (`apps/local/`), every analysis produces content-addressed SHA-256 snapshots, interactive vector charts (SVG/PNG), observation-level formula audits, and native Excel (`.xlsx`) research workbooks.
+Built with a **zero-external-framework Python backend** (`src/econ_research/` + `openpyxl`) and a **zero-build vanilla ES6 browser workbench** (`apps/local/`), the app queries a local SQLite database, keeps SHA-256 evidence, and generates Excel workbooks on download.
 
 ---
 
@@ -11,7 +11,7 @@ Built with a **zero-external-framework Python backend** (`src/econ_research/` + 
 - **Multi-Agency U.S. Coverage (215 Series)**: Unified connectors and validated measurement schemas spanning national accounts (BEA NIPA), labor markets & prices (BLS), housing & manufacturing surveys (U.S. Census EITS/M3), household credit panels (NY Fed HHDC), and monetary/financial series (FRED/ALFRED).
 - **Real-Time ALFRED Vintage & Revision Tracking**: Inspect historical series as they existed on specific release dates and quantify BEA Real GDP (`GDPC1`) revisions for identical reference quarters using exact `Decimal` arithmetic.
 - **Measurement Type-Safety**: Enforces dimensional, seasonal-adjustment, annualization (`SAAR` vs. non-annualized), and population compatibility across multi-series comparisons — preventing common macroeconomic errors such as double-differencing growth rates, summing non-additive chained dollars, or bridging missing periods with silent interpolation.
-- **Cryptographic Reproducibility & Offline Replay**: Every API response is stored in content-addressed `<sha256>.json` snapshots. Bundled public-domain U.S. baseline snapshots (`data/samples/`) allow every workspace to run immediately out of the box with zero configuration or network access.
+- **Cryptographic Reproducibility & Offline Replay**: The database preserves verified native rows and source evidence. Portable JSON snapshots remain available for replay. Bundled public-domain U.S. baseline snapshots (`data/samples/`) allow every workspace to run immediately out of the box with zero configuration or network access.
 - **Pure-Python Excel & Vector Exports**: Generates multi-sheet `.xlsx` workbooks with embedded native Excel `LineChart` objects, formula-injection guards, provenance ledgers, CSVs, and high-resolution PNG/SVG figures.
 
 ---
@@ -43,13 +43,37 @@ econ-research
 ```
 *(Or run `python -P scripts/local_app.py` directly without installing; as with any repository, review third-party clones before running `pip install` or batch launchers.)*
 
-Open the authenticated **`http://127.0.0.1:8765/#token=...`** launch URL printed in your terminal. The browser stores the 256-bit session token in `sessionStorage`, scrubs `#token` from the address bar, and unlocks all six workspaces immediately out of the box using the bundled public-domain U.S. baseline snapshots in `data/samples/`.
+The Windows launcher opens your browser automatically. For a terminal launch, open the authenticated URL printed in the console. The app tries port 8765 first and automatically picks a free local port if needed. An explicit `--port` fixes the port, and `--port 0` always requests an available one. The browser stores the 256-bit session token in `sessionStorage`, scrubs `#token` from the address bar, and unlocks all six workspaces immediately out of the box using the bundled public-domain U.S. baseline snapshots in `data/samples/`.
 
-### 2. Optional Live Agency API Keys
+### 2. Local database and automatic updates
+
+On Windows, double-click **Launch Research App.cmd**. The console prints the database path and authenticated launch link. The first start imports verified snapshots from `data/samples`, `data/snapshots`, `data/revisions` and `exports`. Existing files stay in place. SQLite lives under `~/.econ-research/` by default, outside the project and its OneDrive folder. Each project path has its own database. Use `--database PATH` to choose a fixed local path.
+
+The server starts a background check for due series on launch and every six hours while open. BLS series checks run at most once per day automatically. Only configured providers run. The workbench shows progress and offers to reload when the database changes, so a chart under review keeps its original vintage. For FRED series, **Find a stored vintage by date** opens the most recent locally stored ALFRED vintage on or before the requested date. The release calendar shows local coverage beside each mapped indicator.
+
+**Release Calendar** checks the public BEA, Census and BLS schedules on the same six-hour cycle, including at startup when due. No API keys are required for calendar checks. The page opens to the current Eastern month and checks SQLite every minute for changes, preserving your selections. Use **All Verified Dates** to see the full saved schedule. The banner shows the last check and any source issues. If BLS is unavailable, the app keeps saved BLS details and uses the federal annual calendar for key dates in years without a detailed BLS schedule. Missing times stay blank or display as *Time not listed*. A scheduled date alone cannot confirm publication.
+
+```powershell
+# Run once without opening the server. Also usable from Windows Task Scheduler.
+& ".\Launch Research App.cmd" --sync
+
+# Check only the release calendar now.
+& ".\Launch Research App.cmd" --calendar-only --force
+
+# Check specific series even if they were checked recently.
+& ".\Launch Research App.cmd" --sync --force --series GDPC1 NYFED_HHDC_TOTAL_BALANCE
+
+# Import and retry previously rejected files without contacting a provider.
+& ".\Launch Research App.cmd" --import-only
+```
+
+The same flags work with `python -P scripts/local_app.py` or `econ-research`. Use `--offline` for local-only analysis with no credential reads, `--no-auto-sync` for manual live access, or `--sync-hours 12` to change the interval. No Windows task is installed. See [database operations and SQL examples](docs/ARCHITECTURE.md#1-local-sqlite-database) for sync policy, history limits and backups.
+
+### 3. Optional Live Agency API Keys
 Direct **BLS (v1)** and **NY Fed** connectors work live with **zero API keys**. To enable live upstream queries for **FRED/ALFRED**, **BEA NIPA**, and **U.S. Census Bureau**:
 
 ```bash
-cp .env.example .env
+test -f .env || cp .env.example .env
 chmod 600 .env   # On Linux/macOS, restrict read/write permissions to your user account
 ```
 Add your free official keys to `.env` (gitignored; read strictly server-side). Note that official FRED, BEA, and Census REST APIs require API keys as HTTPS URL query parameters by upstream specification, so avoid running live fetches through untrusted TLS-intercepting proxies:

@@ -88,6 +88,11 @@ def metadata_for(entry, vintage, series_id):
     expected = {k: profile[k] for k in ('title','frequency','frequency_short','seasonal_adjustment','seasonal_adjustment_short')}
     if meta.get('id') != series_id or any(meta.get(k) != v for k,v in expected.items()):
         raise ResearchError('Series identity, frequency or adjustment metadata mismatch')
+    if series_id == 'INDPRO' and meta.get('units') == 'Index 2017=100':
+        # Retain the previous reviewed base and wording for exact historical replay.
+        profile = {**profile, 'units': meta['units'], 'scale': meta['units'],
+                   'units_pattern': re.escape(meta['units']),
+                   'assumptions': [a.replace('2022=100', '2017=100') for a in profile['assumptions']]}
     if not isinstance(meta.get('units'), str) or not re.fullmatch(profile['units_pattern'], meta['units']):
         raise ResearchError('Unreviewed units; verify official vintage metadata before continuing')
     for container in (obj, meta):

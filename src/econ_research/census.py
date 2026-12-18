@@ -181,12 +181,16 @@ def parameters(sid,start,end):
             'category_code':PROFILES[sid]['category_code'],'data_type_code':PROFILES[sid].get('data_type_code','TOTAL'),'seasonally_adj':'yes','error_data':'no'}
 
 
-def fetch(sid,start,end,data_dir,*,key=None,env_file=None,transport=None,sleeper=time.sleep):
+def fetch(sid,start,end,data_dir,*,key=None,env_file=None,transport=None,sleeper=time.sleep,batch=None):
     validate_query(sid,start,end);key=key or load_key(env_file)
     options=dict(transport=transport,sleeper=sleeper)
     p=PROFILES[sid];api=endpoint(p);program=p.get('program','RESCONST')
-    metadata={'variables':request(api+'/variables.json',{},data_dir,**options),
-              'bulk':request(BULK,{'programCode':program},data_dir,**options)}
+    if batch is None:
+        batch = {}
+    if program not in batch:
+        batch[program] = {'variables':request(api+'/variables.json',{},data_dir,**options),
+                          'bulk':request(BULK,{'programCode':program},data_dir,**options)}
+    metadata = batch[program]
     entry=request(api,parameters(sid,start,end),data_dir,key=key,**options)
     payload=dict(schema_version=7,provider='Census',series_id=sid,evidence_kind='live API',created_at=entry['retrieved_at'],
                  query=dict(start=start,end=end,as_of=None),profile=deepcopy(PROFILES[sid]),metadata_responses=metadata,response=entry)

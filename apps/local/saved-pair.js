@@ -70,8 +70,7 @@ async function chooseRun(side) {
 async function chooseSeries(side) {
   chooseConversionMethod(side);
   const matches = runs
-    .filter((r) => r.series_id === $("series" + side).value)
-    .sort((a, b) => Number(Boolean(b.bundled)) - Number(Boolean(a.bundled)) || b.created_at.localeCompare(a.created_at));
+    .filter((r) => r.series_id === $("series" + side).value);
   $("run" + side).replaceChildren(
     option("", "Select a snapshot"),
     ...matches.map((r) =>
@@ -433,7 +432,7 @@ async function runPairComparison() {
     }
     const response = await fetch("/api/saved-pair", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Research-Token": P.getToken() },
+      headers: { "Content-Type": "application/json", "X-Research-Token": ResearchPresentation.getToken() },
       body: JSON.stringify({
         selections: [selected("A"), selected("B")],
         start: $("from").value,

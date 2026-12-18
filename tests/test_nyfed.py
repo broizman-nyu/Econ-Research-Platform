@@ -16,7 +16,8 @@ from openpyxl import Workbook, load_workbook
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from econ_research.fred import ResearchError, digest
-from econ_research.nyfed import PROFILES, SHEETS, COLUMNS, URL, normalize
+from econ_research.nyfed import PROFILES, SHEETS, COLUMNS, BASE_XLS_DIR, normalize
+URL = f'{BASE_XLS_DIR}/hhd_c_report_2003q3.xlsx'
 from econ_research.storage import save_snapshot, replay
 from econ_research.comparison import comparison_data
 from econ_research.outputs import chart_svg, export_outputs
@@ -38,7 +39,7 @@ def workbook():
 def payload(sid):
     raw=workbook();stamp='2026-10-13T12:00:00+00:00'
     return dict(schema_version=8,provider='NY Fed',series_id=sid,evidence_kind='synthetic fixture',created_at=stamp,
-        query=dict(start='2003-01-01',end='2003-07-01',as_of=None),profile=deepcopy(PROFILES[sid]),
+        query=dict(start='2003-01-01',end='2003-07-01',as_of=None),profile={**deepcopy(PROFILES[sid]),'source_url':URL},
         response=dict(request=dict(base_url=URL,method='GET',parameters={}),retrieved_at=stamp,
                       sha256=digest(raw),body_base64=base64.b64encode(raw).decode()))
 

@@ -279,14 +279,24 @@ def data_parameters(start,end,sid=None,frequency=None):
                 Year=','.join(str(y) for y in range(int(start[:4]),int(end[:4])+1)),ShowMillions='Y')
 
 
-def fetch(sid,start,end,data_dir,*,key=None,env_file=None,transport=None,sleeper=time.sleep,frequency=None):
+def fetch(sid,start,end,data_dir,*,key=None,env_file=None,transport=None,sleeper=time.sleep,frequency=None,batch=None):
     validate_query(sid,start,end,frequency)
     key=key or load_key(env_file)
+    def get(params):
+        # NIPA returns a complete table. Share identical redacted envelopes only within one sync.
+        ident = tuple(sorted(params.items()))
+        if batch is not None and ident in batch:
+            return batch[ident]
+        entry = request(params,key,data_dir,transport=transport,sleeper=sleeper)
+        if batch is not None:
+            batch[ident] = entry
+        return entry
+
     entries={}
     for name,params in [('parameters',dict(Method='GetParameterList',DatasetName='NIPA')),
                         ('tables',dict(Method='GetParameterValues',DatasetName='NIPA',ParameterName='TableName'))]:
-        entries[name]=request(params,key,data_dir,transport=transport,sleeper=sleeper)
-    e=request(data_parameters(start,end,sid,frequency),key,data_dir,transport=transport,sleeper=sleeper)
+        entries[name]=get(params)
+    e=get(data_parameters(start,end,sid,frequency))
     payload=dict(schema_version=6,provider='BEA',series_id=sid,evidence_kind='live API',created_at=e['retrieved_at'],
                  query=dict(start=start,end=end,as_of=None),profile=deepcopy(PROFILES[sid]),metadata_responses=entries,response=e)
     if frequency:payload.update(native_frequency=frequency,native_frequency_version=2)

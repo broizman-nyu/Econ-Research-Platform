@@ -33,19 +33,23 @@ function setMonth(month) {
   render();
 }
 
-function moveMonth(delta) {
+function easternDate() {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York",
     year: "numeric",
-    month: "2-digit",
+    month: "2-digit", day: "2-digit",
   }).formatToParts(new Date());
   const part = (type) => parts.find((item) => item.type === type).value;
-  const anchor = viewMonth || `${part("year")}-${part("month")}`;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function moveMonth(delta) {
+  const anchor = viewMonth || easternDate().slice(0, 7);
   const [year, month] = anchor.split("-").map(Number);
   setMonth(new Date(Date.UTC(year, month - 1 + delta, 1)).toISOString().slice(0, 7));
 }
 
-function eventCard(event) {
+function eventCard(event, today) {
   const article = document.createElement("article");
   article.className = "calendar-event";
 
@@ -54,7 +58,7 @@ function eventCard(event) {
 
   const when = document.createElement("p");
   when.className = "calendar-when";
-  when.textContent = `${event.date} · ${event.time} ${event.timezone || "(local schedule time)"}`;
+  when.textContent = `${event.date} · ${event.time ? event.time + (event.timezone ? " ET" : " (local schedule time)") : "Time not listed"}`;
 
   const badges = document.createElement("div");
   badges.className = "badge-row";
@@ -65,7 +69,7 @@ function eventCard(event) {
 
   const pubBadge = document.createElement("span");
   pubBadge.className = `badge ${event.publication_status === "published" ? "badge-ready" : "badge-warn"}`;
-  pubBadge.textContent = event.publication_status === "published" ? "Published" : "Scheduled";
+  pubBadge.textContent = event.publication_status === "published" ? "Published" : event.date < today ? "Publication unconfirmed" : "Scheduled";
 
   badges.append(agencyBadge, pubBadge);
   topBar.append(when, badges);
@@ -87,10 +91,10 @@ function eventCard(event) {
   links.className = "calendar-series";
 
   const source = document.createElement("a");
-  source.href = event.source_url;
+  source.href = event.source_url.endsWith(".ics") ? "https://www.bea.gov/news/schedule/full" : event.source_url;
   source.target = "_blank";
   source.rel = "noreferrer";
-  source.textContent = event.publication_status === "published" ? "Official release ↗" : "Agency schedule ↗";
+  source.textContent = event.publication_status === "published" ? "Official release ↗" : event.source_url.endsWith(".pdf") ? "Federal schedule (PDF)" : "Agency schedule ↗";
   links.append(source);
 
   const database = document.createElement("a");
@@ -145,7 +149,8 @@ function eventCard(event) {
         else selectedSeries.delete(series.id);
         updateSelected();
       };
-      label.append(input, `${series.name} (${series.id})`);
+      const latest = series.latest_observation ? ` \u00b7 Local data through ${series.latest_observation}` : "";
+      label.append(input, `${series.name} (${series.id})${latest}`);
       dataBox.append(label);
     }
   }
@@ -165,7 +170,8 @@ function render() {
     (e) => (!category || e.category === category) && (!from || e.date >= from) && (!to || e.date <= to)
   );
   $("count").textContent = `Showing ${shown.length} of ${events.length} verified U.S. statistical releases.`;
-  $("events").replaceChildren(...shown.map(eventCard));
+  const today = easternDate();
+  $("events").replaceChildren(...shown.map((event) => eventCard(event, today)));
   if (!shown.length) {
     const p = document.createElement("p");
     p.className = "card";
@@ -186,6 +192,7 @@ for (const id of ["category", "from", "to"]) {
 
 $("previousMonth").onclick = () => moveMonth(-1);
 $("nextMonth").onclick = () => moveMonth(1);
+$("thisMonth").onclick = () => setMonth(easternDate().slice(0, 7));
 $("allDates").onclick = () => {
   viewMonth = null;
   $("from").value = "";
@@ -194,29 +201,55 @@ $("allDates").onclick = () => {
   render();
 };
 
-(async () => {
+function showStatus(payload) {
+  const checks = payload.checks || [];
+  const hours = payload.interval_hours;
+  const mode = payload.offline ? "Offline" : payload.automatic
+    ? `Automatic checks every ${hours === 1 ? "hour" : hours + " hours"} while the app is running`
+    : "Automatic checks off";
+  const last = checks.map((check) => check.attempted).sort().pop();
+  $("scheduleStatus").textContent = mode + (last
+    ? " \u00b7 Last check " + ResearchPresentation.timestamp(last)
+    : " \u00b7 Showing the bundled schedule");
+  const labels = {
+    current: "agency schedule checked",
+    "federal fallback": "using saved details and the federal schedule for key dates",
+    unavailable: "check failed, showing saved dates",
+    "next year unavailable": "next year's schedule unavailable",
+  };
+  $("sourceStatus").textContent = checks.map(({ agency, status }) =>
+    agency + " \u2014 " + (labels[status] || status)).join(" \u00b7 ");
+}
+
+let lastView;
+async function refreshView() {
   try {
     const response = await fetch("/api/calendar");
     if (!response.ok) throw new Error("Release calendar unavailable.");
     const payload = await response.json();
-    events = payload.events;
+    showStatus(payload);
     $("scope").textContent = payload.scope;
-
-    const catalogResponse = await fetch("/api/catalog");
-    if (!catalogResponse.ok) throw new Error("Indicator catalog unavailable.");
-    dataCatalog = (await catalogResponse.json()).series;
-
-    $("category").append(
-      ...[...new Set(events.map((e) => e.category))].sort().map((name) => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        return opt;
-      })
-    );
-    render();
-  } catch (error) {
+    dataCatalog = payload.series || [];
+    const view = JSON.stringify([payload.events, dataCatalog, easternDate()]);
+    if (view !== lastView) {
+      events = payload.events;
+      const category = $("category");
+      const current = category.value;
+      const names = [...new Set(events.map((e) => e.category))].sort();
+      category.replaceChildren(new Option("All categories", ""), ...names.map((name) => new Option(name, name)));
+      if (names.includes(current)) category.value = current;
+      render();
+      lastView = view;
+    }
+    $("error").hidden = true;
+  } catch {
     $("error").hidden = false;
-    $("error").textContent = error.message;
+    $("error").textContent = "Could not reach the local calendar. Retrying in one minute.";
+  } finally {
+    // Read local SQLite changes only. Network checks run on the server's schedule.
+    window.setTimeout(refreshView, 60000);
   }
-})();
+}
+
+setMonth(easternDate().slice(0, 7));
+refreshView();

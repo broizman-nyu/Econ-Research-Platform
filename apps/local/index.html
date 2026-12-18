@@ -79,6 +79,12 @@
           <label for="vintage">ALFRED Real-Time Vintage</label>
           <select id="vintage"></select>
           <p id="vintageHint" class="hint"></p>
+          <details id="asOfSearch" hidden>
+            <summary>Find a stored vintage by date</summary>
+            <label for="asOf">Latest stored vintage on or before</label>
+            <input id="asOf" type="date">
+            <button id="loadAsOf" type="button" class="secondary">Load historical vintage</button>
+          </details>
           <button id="refresh" type="button" class="text-button">Query live ALFRED vintage dates</button>
         </div>
         <p id="snapshotHint" class="hint" hidden>
@@ -120,10 +126,10 @@
       </fieldset>
 
       <fieldset>
-        <legend>Saved Snapshots</legend>
-        <label for="saved">Local / Baseline Snapshot</label>
+        <legend>Local data</legend>
+        <label for="saved">Database and saved snapshots</label>
         <select id="saved"></select>
-        <button id="open" type="button" class="secondary">Load Selected Snapshot</button>
+        <button id="open" type="button" class="secondary">Load selected data</button>
         <p id="savedLabel" class="hint"></p>
       </fieldset>
 
@@ -182,6 +188,7 @@
         <div id="providerPills" class="provider-pills" aria-label="Agency connector status"></div>
       </div>
 
+      <div class="hint" id="databaseStatus" hidden></div>
       <div id="status" role="status" aria-live="polite">Initializing U.S. macroeconomic catalog…</div>
       <div id="error" role="alert" hidden></div>
 

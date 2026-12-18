@@ -217,6 +217,11 @@ def normalize_transformed(payload: dict) -> dict:
         raise ResearchError('Output range exceeds the saved request range; no online fallback')
     # Legacy/native modes retain strict continuity. Analysis mode can explicitly represent omitted periods.
     source=normalize_native(payload,allow_gaps=True)
+    return transform_native(source, analysis)
+
+
+def transform_native(source, analysis):
+    """Compute derived outputs from already validated native rows."""
     derived=derive(source,analysis)
     observations=[r for r in source['observations'] if analysis['output_start']<=r['observation_date']<=analysis['output_end']]
     if not observations:

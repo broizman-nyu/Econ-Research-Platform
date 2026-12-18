@@ -13,11 +13,36 @@ from .normalize import normalize
 
 def save_snapshot(payload: dict, folder: Path) -> tuple[Path, dict]:
     normalized = normalize(payload)
-    bundle = {**payload, 'normalized_sha256': digest(canonical(normalized))}
-    snapshot_id = digest(canonical(bundle))
+    snapshot_id, bundle = portable_bundle(payload, normalized)
     path = folder / f'{snapshot_id}.json'
-    immutable_write(path, canonical({'snapshot_id': snapshot_id, 'payload': bundle}))
+    immutable_write(path, canonical(bundle))
     return path, normalized
+
+
+def portable_bundle(payload: dict, normalized: dict) -> tuple[str, dict]:
+    """Create portable evidence from validated native or selected observations."""
+    frozen = {**payload, 'normalized_sha256': digest(canonical(normalized))}
+    snapshot_id = digest(canonical(frozen))
+    return snapshot_id, {'snapshot_id': snapshot_id, 'payload': frozen}
+
+
+def _replay_normalized(payload: dict) -> dict:
+    """Reproduce two legacy display labels. Both bundle and normalized hashes remain mandatory."""
+    if (payload.get("schema_version") == 8 and
+            payload["profile"].get("source_agency") == "Federal Reserve Bank of New York"):
+        from .nyfed import PROFILES
+        profile = payload["profile"]
+        agency = PROFILES[payload["series_id"]]["source_agency"]
+        normalized = normalize({**payload, "profile": {**profile, "source_agency": agency}})
+        normalized["metadata"]["snapshot"]["source_agency"] = profile["source_agency"]
+        return normalized
+    normalized = normalize(payload)
+    if (payload.get("series_id") == "A008RL1Q225SBEA"
+            and digest(canonical(normalized)) != payload["normalized_sha256"]):
+        for meta in normalized["metadata"].values():
+            meta["display_name"] = "Real nonresidential investment growth: all nonresidential fixed investment"
+            meta["definition"] = meta["definition"].replace("in real nonresidential", "in real all nonresidential")
+    return normalized
 
 
 def replay(path: Path) -> tuple[str, dict, dict]:
@@ -29,7 +54,7 @@ def replay(path: Path) -> tuple[str, dict, dict]:
         snapshot_id = bundle['snapshot_id']
         if digest(canonical(payload)) != snapshot_id:
             raise ResearchError('Snapshot content hash mismatch')
-        normalized = normalize(payload)
+        normalized = _replay_normalized(payload)
         if digest(canonical(normalized)) != payload['normalized_sha256']:
             raise ResearchError('Replay differs from saved normalization; code/method change requires explicit migration')
         return snapshot_id, payload, normalized
@@ -37,6 +62,7 @@ def replay(path: Path) -> tuple[str, dict, dict]:
         OSError,
         KeyError,
         TypeError,
+        AttributeError,
         ValueError,
         zipfile.BadZipFile,
         zipfile.LargeZipFile,

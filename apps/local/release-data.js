@@ -193,6 +193,7 @@ async function retrieve(mode) {
   lock(true);
 
   try {
+    if (mode === "saved") catalog = await (await fetch("/api/catalog")).json();
     for (const sid of selected) {
       const entry = catalog.series.find((s) => s.id === sid);
       const snapshot = ["BLS", "BEA", "Census", "NY Fed"].includes(entry.provider);
@@ -200,9 +201,6 @@ async function retrieve(mode) {
         mode === "saved"
           ? catalog.runs
               .filter((r) => r.series_id === sid)
-              .sort(
-                (a, b) => Number(Boolean(b.bundled)) - Number(Boolean(a.bundled)) || b.created_at.localeCompare(a.created_at)
-              )
           : [];
       const run = candidates[0] || null;
       if (mode === "saved" && !run) {
