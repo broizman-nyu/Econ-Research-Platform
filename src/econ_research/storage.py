@@ -3,8 +3,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
+import zipfile
 
 from .fred import ResearchError, canonical, digest, immutable_write
+from .io_safety import DefusedXmlException
 from .normalize import normalize
 
 
@@ -19,6 +22,8 @@ def save_snapshot(payload: dict, folder: Path) -> tuple[Path, dict]:
 
 def replay(path: Path) -> tuple[str, dict, dict]:
     try:
+        if path.stat().st_size > 24_000_000:
+            raise ResearchError('Snapshot file exceeds maximum supported size')
         bundle = json.loads(path.read_bytes())
         payload = bundle['payload']
         snapshot_id = bundle['snapshot_id']
@@ -28,7 +33,16 @@ def replay(path: Path) -> tuple[str, dict, dict]:
         if digest(canonical(normalized)) != payload['normalized_sha256']:
             raise ResearchError('Replay differs from saved normalization; code/method change requires explicit migration')
         return snapshot_id, payload, normalized
-    except (OSError, KeyError, TypeError, ValueError) as exc:
+    except (
+        OSError,
+        KeyError,
+        TypeError,
+        ValueError,
+        zipfile.BadZipFile,
+        zipfile.LargeZipFile,
+        ET.ParseError,
+        DefusedXmlException,
+    ) as exc:
         if isinstance(exc, ResearchError):
             raise
         raise ResearchError('Cannot load or validate snapshot') from None

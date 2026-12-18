@@ -196,7 +196,7 @@ async function job(path, body, message) {
   try {
     const response = await fetch(path, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Research-Token": catalog.token },
+      headers: { "Content-Type": "application/json", "X-Research-Token": P.getToken() },
       body: JSON.stringify(body),
     });
     const submitted = await response.json();

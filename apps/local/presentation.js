@@ -134,7 +134,135 @@
         }
       }, "image/png");
     },
+
+    getToken() {
+      if (typeof window === "undefined" || !window.sessionStorage) {
+        return "";
+      }
+      try {
+        return window.sessionStorage.getItem("econ_research_token") || "";
+      } catch (_err) {
+        return "";
+      }
+    },
+
+    setToken(rawValue) {
+      if (typeof window === "undefined" || !window.sessionStorage) {
+        return "";
+      }
+      let cleaned = String(rawValue || "").trim();
+      const hashIdx = cleaned.indexOf("token=");
+      if (hashIdx !== -1) {
+        cleaned = cleaned.slice(hashIdx + 6).split("&")[0].trim();
+      }
+      try {
+        if (cleaned) {
+          window.sessionStorage.setItem("econ_research_token", cleaned);
+        } else {
+          window.sessionStorage.removeItem("econ_research_token");
+        }
+      } catch (_err) {
+        /* ignore storage restrictions */
+      }
+      return cleaned;
+    },
+
+    promptForToken() {
+      if (typeof document === "undefined" || document.getElementById("sessionAuthBanner")) {
+        return;
+      }
+      const banner = document.createElement("div");
+      banner.id = "sessionAuthBanner";
+      banner.className = "auth-banner";
+      banner.setAttribute("role", "region");
+      banner.setAttribute("aria-label", "Local session authentication");
+
+      const label = document.createElement("span");
+      label.className = "auth-banner-text";
+      label.textContent =
+        "Session token required: open the #token=... launch URL printed in your server terminal, or paste the token here:";
+
+      const form = document.createElement("form");
+      form.className = "auth-banner-form";
+
+      const input = document.createElement("input");
+      input.type = "password";
+      input.className = "auth-banner-input";
+      input.placeholder = "Paste console token or #token=... URL";
+      input.autocomplete = "off";
+      input.required = true;
+
+      const btn = document.createElement("button");
+      btn.type = "submit";
+      btn.textContent = "Authenticate";
+
+      form.append(input, btn);
+      form.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        if (P.setToken(input.value)) {
+          window.location.reload();
+        }
+      });
+
+      banner.append(label, form);
+      if (document.body) {
+        document.body.prepend(banner);
+      } else {
+        document.addEventListener("DOMContentLoaded", () => document.body.prepend(banner), { once: true });
+      }
+    },
   };
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    const rawHash = window.location.hash ? window.location.hash.slice(1) : "";
+    if (rawHash) {
+      const params = new URLSearchParams(rawHash);
+      const urlToken = params.get("token");
+      if (urlToken) {
+        P.setToken(urlToken);
+        params.delete("token");
+        const remaining = params.toString();
+        const cleanUrl =
+          window.location.pathname + window.location.search + (remaining ? `#${remaining}` : "");
+        window.history.replaceState(null, "", cleanUrl);
+      }
+    }
+
+    if (typeof window.fetch === "function") {
+      const nativeFetch = window.fetch.bind(window);
+      window.fetch = async function (input, init) {
+        let urlStr = "";
+        if (typeof input === "string") {
+          urlStr = input;
+        } else if (input && typeof input.url === "string") {
+          urlStr = input.url;
+        }
+        const isLocalProtected =
+          urlStr.startsWith("/api/") ||
+          urlStr.startsWith("/download/") ||
+          urlStr.startsWith(`${window.location.origin}/api/`) ||
+          urlStr.startsWith(`${window.location.origin}/download/`);
+
+        let nextInit = init;
+        if (isLocalProtected) {
+          const tok = P.getToken();
+          if (tok) {
+            const headers = new Headers((init && init.headers) || (input instanceof Request ? input.headers : undefined));
+            if (!headers.get("X-Research-Token")) {
+              headers.set("X-Research-Token", tok);
+            }
+            nextInit = Object.assign({}, init, { headers });
+          }
+        }
+
+        const resp = await nativeFetch(input, nextInit);
+        if (isLocalProtected && (resp.status === 401 || resp.status === 403)) {
+          P.promptForToken();
+        }
+        return resp;
+      };
+    }
+  }
 
   if (typeof module !== "undefined") {
     module.exports = P;

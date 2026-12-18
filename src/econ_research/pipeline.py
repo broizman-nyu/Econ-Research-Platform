@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import platform
-import subprocess
 import sys
 import time
 from datetime import date
@@ -146,7 +145,7 @@ def main(argv=None) -> int:
             snapshot = args.snapshot
             snapshot_id, payload, normalized = replay(snapshot)
         runtime = {'python': platform.python_version(), 'openpyxl': openpyxl.__version__}
-        responses = [payload['response']] if payload.get('schema_version') in (5,6,7) else payload['vintage_pages'] + [e for g in payload['vintages'].values() for e in [g['metadata'], *g['observations']]]
+        responses = [payload['response']] if payload.get('schema_version') in (5, 6, 7, 8) else payload['vintage_pages'] + [e for g in payload['vintages'].values() for e in [g['metadata'], *g['observations']]]
         run = {'schema_version': payload['schema_version'], 'series_id': payload['series_id'], 'command': args.command,
                'evidence_kind': payload['evidence_kind'], 'question': args.question or
                ('Inspect explicitly selected economic transformations within each vintage.' if normalized.get('schema_version')==3 else
@@ -170,7 +169,7 @@ def main(argv=None) -> int:
                           'selected_vintages': normalized['selected_vintages'], 'observations': len(normalized['observations']),
                           'normalized_sha256': payload['normalized_sha256'], 'command': args.command}, indent=2))
         return 0
-    except (ResearchError, OSError, subprocess.SubprocessError) as exc:
+    except (ResearchError, OSError) as exc:
         message = str(exc) if isinstance(exc, ResearchError) else 'Local file or export runtime operation failed'
         print(json.dumps({'status': 'failed', 'message': message}), file=sys.stderr)
         return 2

@@ -134,7 +134,8 @@ class RevisionTests(unittest.TestCase):
                                    ("/revisions.js", b"signed_revision")):
                 with urllib.request.urlopen(base + path) as response:
                     self.assertIn(expected, response.read())
-            with urllib.request.urlopen(base + "/api/revisions") as response:
+            auth_req = urllib.request.Request(base + "/api/revisions", headers={"X-Research-Token": app.token})
+            with urllib.request.urlopen(auth_req) as response:
                 report = json.load(response)
             self.assertEqual(report["series_id"], "GDPC1")
             self.assertEqual(report["snapshot_id"], latest_gdpc1_revision(ROOT)["snapshot_id"])

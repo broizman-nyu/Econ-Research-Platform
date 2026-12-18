@@ -4,13 +4,20 @@ Never prints secret values or matching file contents to stdout/stderr.
 """
 from __future__ import annotations
 
+import sys
+
+_SCRIPT_DIR = __file__.replace("\\", "/").rsplit("/", 1)[0].lower()
+sys.path[:] = [
+    entry for entry in sys.path
+    if entry and entry.replace("\\", "/").rstrip("/").lower() != _SCRIPT_DIR
+]
+
 import argparse
 import base64
 import json
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -248,7 +248,7 @@ function addSlot(sid, preset = {}) {
 async function job(path, body) {
   const response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Research-Token": catalog.token },
+    headers: { "Content-Type": "application/json", "X-Research-Token": P.getToken() },
     body: JSON.stringify(body),
   });
   const data = await response.json();

@@ -133,7 +133,10 @@ class CalendarTests(unittest.TestCase):
                                    ('/release-data.html', b'Release data comparison'),
                                    ('/release-data.js', b'/api/analyze'),
                                    ('/api/calendar', b'official schedule checked')]:
-                request = urllib.request.Request(base + path, headers={"Host": f"127.0.0.1:{server.server_port}"})
+                headers = {"Host": f"127.0.0.1:{server.server_port}"}
+                if path.startswith("/api/"):
+                    headers["X-Research-Token"] = app.token
+                request = urllib.request.Request(base + path, headers=headers)
                 with urllib.request.urlopen(request) as response:
                     self.assertIn(expected, response.read())
         finally:

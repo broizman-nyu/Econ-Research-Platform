@@ -1,10 +1,17 @@
 """CLI entry point for direct U.S. Bureau of Economic Analysis (BEA NIPA) series retrieval."""
 from __future__ import annotations
 
+import sys
+
+_SCRIPT_DIR = __file__.replace("\\", "/").rsplit("/", 1)[0].lower()
+sys.path[:] = [
+    entry for entry in sys.path
+    if entry and entry.replace("\\", "/").rstrip("/").lower() != _SCRIPT_DIR
+]
+
 import argparse
 import json
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))

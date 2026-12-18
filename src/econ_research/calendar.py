@@ -57,20 +57,27 @@ def candidate_conflicts(rows):
 
 
 def validate_events(events, catalog_ids):
+    if not isinstance(events, list):
+        raise ValueError("Calendar events must be a list")
     identities = set()
+    required = {"id", "name", "category", "agency", "source_url", "source_checked_at",
+                "date", "time", "timezone", "reference_period", "stage",
+                "verification_status", "publication_status", "published_at",
+                "provider_data_status", "data_retrieved_at", "series_ids"}
+    str_fields = ("id", "name", "category", "agency", "source_url", "source_checked_at",
+                  "date", "time", "reference_period", "stage", "verification_status",
+                  "publication_status", "provider_data_status")
     for event in events:
-        required = {"id", "name", "category", "agency", "source_url", "source_checked_at",
-                    "date", "time", "timezone", "reference_period", "stage",
-                    "verification_status", "publication_status", "published_at",
-                    "provider_data_status", "data_retrieved_at", "series_ids"}
-        if set(event) != required:
+        if not isinstance(event, dict) or set(event) != required:
             raise ValueError("Calendar event fields differ from contract")
+        if any(not isinstance(event[field], str) or not event[field].strip() for field in str_fields):
+            raise ValueError("Calendar string field is missing or non-string")
         day = date.fromisoformat(event["date"])
         if day.isoformat() != event["date"]:
             raise ValueError("Noncanonical release date")
         if event["timezone"] not in {EASTERN, None}:
             raise ValueError("Unsupported schedule timezone")
-        clock = datetime.strptime(event["time"], "%H:%M").time()
+        datetime.strptime(event["time"], "%H:%M").time()
         if event["timezone"] is not None:
             eastern_utc_offset(day)
         identity = (event["id"], event["reference_period"], event["stage"])
@@ -83,12 +90,18 @@ def validate_events(events, catalog_ids):
             raise ValueError("Invalid publication status")
         if event["publication_status"] == "scheduled" and event["published_at"] is not None:
             raise ValueError("Scheduled event cannot have publication evidence")
-        if event["publication_status"] == "published" and not event["published_at"]:
+        if event["publication_status"] == "published" and (
+            not isinstance(event["published_at"], str) or not event["published_at"].strip()
+        ):
             raise ValueError("Published event requires publication evidence")
         if event["provider_data_status"] not in {"unknown", "available", "unavailable"}:
             raise ValueError("Invalid provider status")
-        if event["data_retrieved_at"] is not None and event["provider_data_status"] != "available":
+        if event["data_retrieved_at"] is not None and (
+            not isinstance(event["data_retrieved_at"], str) or event["provider_data_status"] != "available"
+        ):
             raise ValueError("Retrieval requires provider availability")
+        if not isinstance(event["series_ids"], list) or any(not isinstance(s, str) for s in event["series_ids"]):
+            raise ValueError("Invalid linked series list")
         if len(set(event["series_ids"])) != len(event["series_ids"]) or not set(event["series_ids"]) <= set(catalog_ids):
             raise ValueError("Unknown or duplicate linked series")
     return events

@@ -227,7 +227,7 @@ $("refreshRevision").onclick = async () => {
     }
     const response = await fetch("/api/revisions/refresh", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Research-Token": catalog.token },
+      headers: { "Content-Type": "application/json", "X-Research-Token": P.getToken() },
       body: "{}",
     });
     const submitted = await response.json();

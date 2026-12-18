@@ -10,6 +10,7 @@ from openpyxl import load_workbook
 
 from .excel_export import workbook_text
 from .fred import canonical, digest
+from .io_safety import validate_safe_xlsx_bytes
 from .outputs import chart_svg
 from .storage import replay
 from .transformation_outputs import preview_svg
@@ -33,6 +34,7 @@ def verify_series_export(folder: Path, against: Path | None = None) -> dict:
     filename = f"{data['series_id']}.xlsx"
     transformed = data.get("schema_version") == 3
     native = data.get("schema_version") in (2, 3)
+    validate_safe_xlsx_bytes((folder / filename).read_bytes())
     wb = load_workbook(folder / filename, data_only=True)
     formulas = load_workbook(folder / filename, data_only=False)
 

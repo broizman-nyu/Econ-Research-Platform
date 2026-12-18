@@ -7,21 +7,30 @@ from __future__ import annotations
 
 import base64
 from copy import deepcopy
-from datetime import datetime
+from datetime import date, datetime
 from io import BytesIO
 from pathlib import Path
 import re
 import urllib.request
 import urllib.error
 import time
+import xml.etree.ElementTree as ET
+import zipfile
 
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
 from .fred import ResearchError, digest, immutable_write, iso_date, utc_now, NoRedirect
+from .io_safety import DefusedXmlException, validate_safe_xlsx_bytes
 from .transformations import period_dates
 
-URL = 'https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q2.xlsx'
+BASE_XLS_DIR = 'https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls'
+LANDING_URL = 'https://www.newyorkfed.org/microeconomics/hhdc.html'
+URL = f'{BASE_XLS_DIR}/hhd_c_report_2026q2.xlsx'
+URL_PATTERN = re.compile(
+    r'^https://www\.newyorkfed\.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_(\d{4})q([1-4])\.xlsx$'
+)
+REPORT_LINK_RE = re.compile(r'hhd_c_report_(\d{4})q([1-4])\.xlsx', re.IGNORECASE)
 TERMS = 'https://www.newyorkfed.org/privacy/termsofuse'
 SHEETS = {
     'BALANCE': ('Page 3 Data', 'Total Debt Balance and Its Composition', 'Trillions of $'),
@@ -63,31 +72,98 @@ def validate_query(sid, start, end):
         raise ResearchError('Use an ordered quarterly range beginning at a quarter start')
 
 
-def fetch(sid, start, end, data_dir: Path, *, transport=None):
-    validate_query(sid,start,end)
-    request=urllib.request.Request(URL,headers={'User-Agent':'MacroResearchApp/1.0'})
+def candidate_report_urls(today: date | None = None, lookback_quarters: int = 8) -> list[str]:
+    """Generate candidate quarterly HHDC workbook URLs from newest to oldest."""
+    ref = today or date.today()
+    cur_q = (ref.month - 1) // 3 + 1
+    total_q = ref.year * 4 + (cur_q - 1)
+    urls = []
+    for offset in range(lookback_quarters):
+        idx = total_q - offset
+        yr, q_zero = divmod(idx, 4)
+        candidate = f'{BASE_XLS_DIR}/hhd_c_report_{yr}q{q_zero + 1}.xlsx'
+        if candidate not in urls:
+            urls.append(candidate)
+    if URL not in urls:
+        urls.append(URL)
+    return urls
+
+
+def discover_latest_url(*, opener=None, today: date | None = None) -> str:
+    """Discover the newest published NY Fed HHDC workbook URL via the landing page or quarter probing."""
+    client = opener or urllib.request.build_opener(NoRedirect())
+    try:
+        req = urllib.request.Request(LANDING_URL, headers={'User-Agent': 'MacroResearchApp/1.0'})
+        with client.open(req, timeout=15) as resp:
+            html_text = resp.read(512_000).decode('utf-8', errors='ignore')
+        matches = [(int(y), int(q)) for y, q in REPORT_LINK_RE.findall(html_text)]
+        if matches:
+            yr, qtr = max(matches)
+            return f'{BASE_XLS_DIR}/hhd_c_report_{yr}q{qtr}.xlsx'
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        pass
+
+    for candidate in candidate_report_urls(today=today):
+        try:
+            head_req = urllib.request.Request(candidate, method='HEAD', headers={'User-Agent': 'MacroResearchApp/1.0'})
+            with client.open(head_req, timeout=10) as resp:
+                if 200 <= getattr(resp, 'status', 200) < 300:
+                    return candidate
+        except urllib.error.HTTPError as exc:
+            code = exc.code
+            exc.close()
+            if code == 405:
+                return candidate
+        except (urllib.error.URLError, TimeoutError, OSError):
+            continue
+    return URL
+
+
+def fetch(sid, start, end, data_dir: Path, *, transport=None, report_url: str | None = None):
+    validate_query(sid, start, end)
+    resolved_url = report_url or (URL if transport is not None else discover_latest_url())
+    if not URL_PATTERN.match(resolved_url):
+        raise ResearchError('Unsupported New York Fed report URL')
+    request = urllib.request.Request(resolved_url, headers={'User-Agent': 'MacroResearchApp/1.0'})
     for attempt in range(3):
         try:
             if transport is None:
-                with urllib.request.build_opener(NoRedirect()).open(request,timeout=40) as response:
-                    raw=response.read(8_000_001)
-            else: raw=transport(request)
+                with urllib.request.build_opener(NoRedirect()).open(request, timeout=40) as response:
+                    raw = response.read(8_000_001)
+            else:
+                raw = transport(request)
             break
         except urllib.error.HTTPError as exc:
-            retry=exc.code==429 or exc.code>=500
+            retry = exc.code == 429 or exc.code >= 500
             exc.close()
-            if not retry or attempt==2:raise ResearchError('New York Fed workbook HTTP request failed') from None
-        except (urllib.error.URLError,TimeoutError,OSError):
-            if attempt==2:raise ResearchError('New York Fed workbook network request failed after three attempts') from None
-        time.sleep(2**attempt)
-    if not isinstance(raw,bytes) or len(raw)>8_000_000:raise ResearchError('New York Fed source workbook exceeds supported size')
-    stamp=utc_now();sha=digest(raw)
-    payload=dict(schema_version=8,provider='NY Fed',series_id=sid,evidence_kind='live API',created_at=stamp,
-        query=dict(start=start,end=end,as_of=None),profile=deepcopy(PROFILES[sid]),
-        response=dict(request=dict(base_url=URL,method='GET',parameters={}),retrieved_at=stamp,
-                      sha256=sha,body_base64=base64.b64encode(raw).decode()))
+            if not retry or attempt == 2:
+                raise ResearchError('New York Fed workbook HTTP request failed') from None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if attempt == 2:
+                raise ResearchError('New York Fed workbook network request failed after three attempts') from None
+        time.sleep(2 ** attempt)
+    if not isinstance(raw, bytes) or len(raw) > 8_000_000:
+        raise ResearchError('New York Fed source workbook exceeds supported size')
+    stamp = utc_now()
+    sha = digest(raw)
+    profile = {**deepcopy(PROFILES[sid]), 'source_url': resolved_url}
+    payload = dict(
+        schema_version=8,
+        provider='NY Fed',
+        series_id=sid,
+        evidence_kind='live API',
+        created_at=stamp,
+        query=dict(start=start, end=end, as_of=None),
+        profile=profile,
+        response=dict(
+            request=dict(base_url=resolved_url, method='GET', parameters={}),
+            retrieved_at=stamp,
+            sha256=sha,
+            body_base64=base64.b64encode(raw).decode(),
+        ),
+    )
     normalize(payload)
-    immutable_write(data_dir/'raw'/f'{sha}.xlsx',raw)
+    immutable_write(data_dir / 'raw' / f'{sha}.xlsx', raw)
     return payload
 
 
@@ -95,35 +171,46 @@ def normalize(payload):
     try:
         sid=payload['series_id'];q=payload['query'];validate_query(sid,q['start'],q['end'])
         p=PROFILES[sid];e=payload['response']
-        if payload['provider']!='NY Fed' or payload['profile']!=p or e['request']!=dict(base_url=URL,method='GET',parameters={}):
+        req=e.get('request',{})
+        req_url=req.get('base_url','') if isinstance(req,dict) else ''
+        expected_profile={**p,'source_url':req_url}
+        if (payload['provider']!='NY Fed'
+                or not URL_PATTERN.match(req_url)
+                or payload['profile']!=expected_profile
+                or req!=dict(base_url=req_url,method='GET',parameters={})):
             raise ResearchError('New York Fed saved source/profile mismatch')
         raw=base64.b64decode(e['body_base64'],validate=True)
         if digest(raw)!=e['sha256'] or len(raw)>8_000_000:raise ResearchError('New York Fed source hash mismatch')
         if datetime.fromisoformat(e['retrieved_at']).tzinfo is None:raise ResearchError('Retrieval time needs timezone')
+        validate_safe_xlsx_bytes(raw,max_compressed=8_000_000)
         book=load_workbook(BytesIO(raw),read_only=True,data_only=True)
-        sheet=book[p['sheet']]
-        if str(sheet['A1'].value).strip()!=p['sheet_title'] or sheet['A2'].value!=SHEETS['BALANCE' if sid.endswith('BALANCE') else 'DELINQUENT90'][2]:
-            raise ResearchError('New York Fed source sheet title or units changed')
-        if sheet.cell(4,p['column']).value!=p['column_header']:
-            raise ResearchError('New York Fed debt-type column changed')
-        rows={}
-        for row in sheet.iter_rows(min_row=5,values_only=True):
-            period=row[0]
-            if period is None:break
-            if not isinstance(period,str) or not re.fullmatch(r'\d{2}:Q[1-4]',period):raise ResearchError('Unexpected New York Fed period')
-            year=2000+int(period[:2]);month=1+3*(int(period[-1])-1);day=f'{year}-{month:02d}-01'
-            if day in rows:raise ResearchError('Duplicate New York Fed quarter')
-            original=row[p['column']-1]
-            if original is not None and (not isinstance(original,(int,float)) or isinstance(original,bool) or original<0 or
-                                         (p['units']=='Percent' and original>100)):
-                raise ResearchError('Invalid New York Fed numeric cell')
-            rows[day]=dict(series_id=sid,observation_date=day,period=f'{year}Q{period[-1]}',
-                value=None if original is None else float(original),original_value=None if original is None else str(original),
-                missing=original is None,status='missing_source_value' if original is None else 'ok',
-                units=p['units'],frequency='Quarterly',seasonal_adjustment=p['seasonal_adjustment'],
-                annual_rate_convention=p['annual_rate_convention'],vintage_date=None,publication_timestamp=None,
-                source_realtime_start=None,source_realtime_end=None,retrieved_at=e['retrieved_at'],
-                response_sha256=e['sha256'],source_url=URL,footnotes=[],source_fields=dict(sheet=p['sheet'],cell=f'{get_column_letter(p["column"])}{5+len(rows)}',source_period=period))
+        try:
+            sheet=book[p['sheet']]
+            if str(sheet['A1'].value).strip()!=p['sheet_title'] or sheet['A2'].value!=SHEETS['BALANCE' if sid.endswith('BALANCE') else 'DELINQUENT90'][2]:
+                raise ResearchError('New York Fed source sheet title or units changed')
+            if sheet.cell(4,p['column']).value!=p['column_header']:
+                raise ResearchError('New York Fed debt-type column changed')
+            rows={}
+            for row_idx,row in enumerate(sheet.iter_rows(min_row=5,values_only=True),start=5):
+                if row_idx>2005:raise ResearchError('New York Fed workbook exceeds maximum quarterly row bound')
+                period=row[0] if row else None
+                if period is None:break
+                if not isinstance(period,str) or not re.fullmatch(r'\d{2}:Q[1-4]',period):raise ResearchError('Unexpected New York Fed period')
+                year=2000+int(period[:2]);month=1+3*(int(period[-1])-1);day=f'{year}-{month:02d}-01'
+                if day in rows:raise ResearchError('Duplicate New York Fed quarter')
+                original=row[p['column']-1] if len(row)>=p['column'] else None
+                if original is not None and (not isinstance(original,(int,float)) or isinstance(original,bool) or original<0 or
+                                             (p['units']=='Percent' and original>100)):
+                    raise ResearchError('Invalid New York Fed numeric cell')
+                rows[day]=dict(series_id=sid,observation_date=day,period=f'{year}Q{period[-1]}',
+                    value=None if original is None else float(original),original_value=None if original is None else str(original),
+                    missing=original is None,status='missing_source_value' if original is None else 'ok',
+                    units=p['units'],frequency='Quarterly',seasonal_adjustment=p['seasonal_adjustment'],
+                    annual_rate_convention=p['annual_rate_convention'],vintage_date=None,publication_timestamp=None,
+                    source_realtime_start=None,source_realtime_end=None,retrieved_at=e['retrieved_at'],
+                    response_sha256=e['sha256'],source_url=req_url,footnotes=[],source_fields=dict(sheet=p['sheet'],cell=f'{get_column_letter(p["column"])}{5+len(rows)}',source_period=period))
+        finally:
+            book.close()
         if not rows:raise ResearchError('New York Fed workbook has no observations')
         for day in period_dates(min(rows),max(rows),'Q'):
             if day not in rows:rows[day]={**next(iter(rows.values())),'observation_date':day,'period':day[:4]+'Q'+str((int(day[5:7])-1)//3+1),'value':None,'original_value':None,'missing':True,'status':'missing_source_period','source_fields':None}
@@ -131,7 +218,7 @@ def normalize(payload):
         if not q['start']<=view['start']<=view['end']<=q['end']:raise ResearchError('Dates exceed saved workbook range')
         selected=[rows[d] for d in sorted(rows) if view['start']<=d<=view['end']]
         if not selected or not any(r['value'] is not None for r in selected):raise ResearchError('No usable New York Fed values in selected range')
-        meta={**p,'series_id':sid,'frequency_short':'Q','seasonal_adjustment_short':'NSA',
+        meta={**p,'source_url':req_url,'series_id':sid,'frequency_short':'Q','seasonal_adjustment_short':'NSA',
               'retrieval_provider':'NY Fed','metadata_origin':'Reviewed New York Fed HHDC report workbook sheet, header, units and debt-type column; source bytes preserved.',
               'metadata_response_sha256':e['sha256'],'publication_timestamp':None,'geography':'United States'}
         return dict(schema_version=8,provider='NY Fed',series_id=sid,evidence_kind=payload['evidence_kind'],
@@ -141,5 +228,17 @@ def normalize(payload):
                 revisions=p['caveat'],publication='Quarter and retrieval time are distinct; exact source publication time unknown.',
                 attribution='New York Fed Consumer Credit Panel / Equifax. Modifications and source must be identified.'))
     except ResearchError:raise
-    except (KeyError,ValueError,TypeError,IndexError,AttributeError,EOFError):
+    except (
+        KeyError,
+        ValueError,
+        TypeError,
+        IndexError,
+        AttributeError,
+        EOFError,
+        OSError,
+        zipfile.BadZipFile,
+        zipfile.LargeZipFile,
+        ET.ParseError,
+        DefusedXmlException,
+    ):
         raise ResearchError('New York Fed workbook failed identity, date, value or metadata validation') from None

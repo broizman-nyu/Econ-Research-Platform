@@ -38,20 +38,21 @@ Built with a **zero-external-framework Python backend** (`src/econ_research/` + 
 ```bash
 git clone https://github.com/broizman-nyu/Econ-Research-Platform.git
 cd Econ-Research-Platform
-pip install -e .
+pip install .
 econ-research
 ```
-*(Or run `python scripts/local_app.py`, or double-click `Launch Research App.cmd` on Windows.)*
+*(Or run `python -P scripts/local_app.py` directly without installing; as with any repository, review third-party clones before running `pip install` or batch launchers.)*
 
-Open **http://127.0.0.1:8765** in your browser. All six workspaces work immediately out of the box using the bundled public-domain U.S. baseline snapshots in `data/samples/`.
+Open the authenticated **`http://127.0.0.1:8765/#token=...`** launch URL printed in your terminal. The browser stores the 256-bit session token in `sessionStorage`, scrubs `#token` from the address bar, and unlocks all six workspaces immediately out of the box using the bundled public-domain U.S. baseline snapshots in `data/samples/`.
 
 ### 2. Optional Live Agency API Keys
 Direct **BLS (v1)** and **NY Fed** connectors work live with **zero API keys**. To enable live upstream queries for **FRED/ALFRED**, **BEA NIPA**, and **U.S. Census Bureau**:
 
 ```bash
 cp .env.example .env
+chmod 600 .env   # On Linux/macOS, restrict read/write permissions to your user account
 ```
-Add your free official keys to `.env` (gitignored; read strictly server-side):
+Add your free official keys to `.env` (gitignored; read strictly server-side). Note that official FRED, BEA, and Census REST APIs require API keys as HTTPS URL query parameters by upstream specification, so avoid running live fetches through untrusted TLS-intercepting proxies:
 
 | Provider | Environment Variable | Registration |
 | --- | --- | --- |
@@ -68,7 +69,7 @@ In addition to the web workbench, individual pipelines and reproducible offline 
 
 ```bash
 # Fetch live FRED/ALFRED series with vintage selection and derived transformations
-python scripts/fred_series.py fetch \
+python -P scripts/fred_series.py fetch \
   --series-id UNRATE \
   --env-file .env \
   --start 2019-01-01 \
@@ -77,10 +78,10 @@ python scripts/fred_series.py fetch \
   --output exports/unrate-run
 
 # Fetch direct BLS series (no API key required)
-python scripts/bls_series.py --series-id CES0000000001 --start 2020-01-01 --end 2026-12-01
+python -P scripts/bls_series.py --series-id CES0000000001 --start 2020-01-01 --end 2026-12-01
 
 # Strictly offline replay under Python socket & credential audit-hook guards
-python scripts/replay_offline.py data/samples/GDPC1.json \
+python -P scripts/replay_offline.py data/samples/GDPC1.json \
   --output exports/gdpc1-replay \
   --evidence exports/gdpc1-replay-guard.json
 ```
@@ -118,7 +119,7 @@ python -m unittest discover -s tests -v
 Before committing when local `.env` keys are present, verify that zero credentials appear anywhere in tracked files or `.xlsx` archives:
 
 ```bash
-python scripts/check_privacy.py --env-file .env --provider FRED
+python -P scripts/check_privacy.py --env-file .env --provider FRED
 ```
 
 ---

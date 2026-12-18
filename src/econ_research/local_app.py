@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import argparse
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from datetime import date
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -12,7 +14,9 @@ from pathlib import Path
 import platform
 import re
 import secrets
+import shutil
 import socket
+import threading
 import time
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -31,7 +35,7 @@ from .comparison import (
     measure_key,
 )
 from .fred import FredClient, ResearchError, canonical, choose_vintages, digest, iso_date, load_key, utc_now
-from .io_safety import atomic_write_bytes
+from .io_safety import atomic_write_bytes, check_env_permissions
 from .learning import learning_records, series_definition
 from .native import PROFILES, period_index
 from .normalize import normalize, page_rows
@@ -68,8 +72,19 @@ def _runtime_versions() -> dict[str, str]:
     }
 
 
+class JobQueueFullError(ResearchError):
+    """Raised when the bounded background worker queue reaches capacity."""
+
+
 class ResearchApp:
     """Stateful single-user research workspace coordinator."""
+
+    MAX_JOBS = 32
+    MAX_PENDING_JOBS = 8
+    JOB_TTL_SECONDS = 300.0
+    MAX_APP_EXPORTS = 128
+    MAX_COMPARISON_EXPORTS = 64
+    MAX_SNAPSHOTS = 256
 
     def __init__(self, root: Path = ROOT, *, offline: bool = False, render: bool = False):
         self.root = root
@@ -78,12 +93,115 @@ class ResearchApp:
         self.runs: dict[str, Path] = {}
         self.results: dict[str, Path] = {}
         self.comparisons: dict[str, Path] = {}
-        self.jobs: dict[str, dict] = {}
+        self.jobs: OrderedDict[str, dict] = OrderedDict()
+        self._jobs_lock = threading.Lock()
+        self._exports_lock = threading.Lock()
         self._run_cache: dict[tuple, tuple] = {}
         self._cmp_cache: dict[tuple, tuple] = {}
+        self._result_dir_index: dict[str, Path] = {}
         self._disk_index_loaded = False
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="research")
         self.token = secrets.token_urlsafe(32)
+        self.cookie_token = secrets.token_urlsafe(32)
+
+    def _prune_exports(self) -> None:
+        """Bound auto-generated workbench exports and view snapshots so repeated API calls cannot fill disk."""
+        with self._exports_lock:
+            exports_dir = self.root / "exports"
+            if exports_dir.is_dir():
+                app_dirs: list[tuple[int, str, Path]] = []
+                cmp_dirs: list[tuple[int, str, Path]] = []
+                try:
+                    with os.scandir(exports_dir) as entries:
+                        for entry in entries:
+                            if not entry.is_dir():
+                                continue
+                            name = entry.name
+                            try:
+                                mtime_ns = entry.stat().st_mtime_ns
+                            except OSError:
+                                continue
+                            if re.fullmatch(r"app-[A-Z0-9_]+-[a-f0-9]{32}", name):
+                                app_dirs.append((mtime_ns, name, exports_dir / name))
+                            elif re.fullmatch(r"comparison-[a-f0-9]{32}", name):
+                                cmp_dirs.append((mtime_ns, name, exports_dir / name))
+                except OSError:
+                    app_dirs, cmp_dirs = [], []
+
+                if len(app_dirs) > self.MAX_APP_EXPORTS:
+                    app_dirs.sort(key=lambda item: (item[0], item[1]))
+                    for _, name, folder in app_dirs[: len(app_dirs) - self.MAX_APP_EXPORTS]:
+                        rid = name.rsplit("-", 1)[-1]
+                        self.results.pop(rid, None)
+                        self._result_dir_index.pop(rid, None)
+                        run_id = digest(f"exports/{name}/snapshot.json".encode())[:24]
+                        self.runs.pop(run_id, None)
+                        shutil.rmtree(folder, ignore_errors=True)
+
+                if len(cmp_dirs) > self.MAX_COMPARISON_EXPORTS:
+                    cmp_dirs.sort(key=lambda item: (item[0], item[1]))
+                    for _, name, folder in cmp_dirs[: len(cmp_dirs) - self.MAX_COMPARISON_EXPORTS]:
+                        cid = name.split("-", 1)[1]
+                        self.comparisons.pop(cid, None)
+                        shutil.rmtree(folder, ignore_errors=True)
+
+            snaps_dir = self.root / "data" / "snapshots"
+            if snaps_dir.is_dir():
+                snap_files: list[tuple[int, str, Path]] = []
+                try:
+                    with os.scandir(snaps_dir) as entries:
+                        for entry in entries:
+                            if entry.is_file() and entry.name.endswith(".json"):
+                                try:
+                                    snap_files.append((entry.stat().st_mtime_ns, entry.name, snaps_dir / entry.name))
+                                except OSError:
+                                    continue
+                except OSError:
+                    snap_files = []
+                if len(snap_files) > self.MAX_SNAPSHOTS:
+                    snap_files.sort(key=lambda item: (item[0], item[1]))
+                    active_snaps = set(self.runs.values())
+                    for _, _, spath in snap_files[: len(snap_files) - self.MAX_SNAPSHOTS]:
+                        if spath not in active_snaps:
+                            spath.unlink(missing_ok=True)
+
+    def resolve_result(self, result_id: str) -> Path | None:
+        """Locate a single-series export folder in memory or on disk across restarts."""
+        if not isinstance(result_id, str) or not re.fullmatch(r"[a-f0-9]{32}", result_id):
+            return None
+        cached = self.results.get(result_id)
+        if cached is not None and cached.is_dir():
+            return cached
+        indexed = self._result_dir_index.get(result_id)
+        if indexed is not None and indexed.is_dir():
+            self.results[result_id] = indexed
+            return indexed
+        exports_dir = self.root / "exports"
+        if not exports_dir.is_dir():
+            return None
+        suffix = f"-{result_id}"
+        with os.scandir(exports_dir) as entries:
+            for entry in entries:
+                if entry.is_dir() and entry.name.startswith("app-") and entry.name.endswith(suffix):
+                    candidate = exports_dir / entry.name
+                    if (candidate / "app-selection.json").is_file() and (candidate / "normalized.json").is_file():
+                        self.results[result_id] = candidate
+                        self._result_dir_index[result_id] = candidate
+                        return candidate
+        return None
+
+    def resolve_comparison(self, comparison_id: str) -> Path | None:
+        """Locate a multi-series comparison export folder in memory or on disk across restarts."""
+        if not isinstance(comparison_id, str) or not re.fullmatch(r"[a-f0-9]{32}", comparison_id):
+            return None
+        cached = self.comparisons.get(comparison_id)
+        if cached is not None and cached.is_dir():
+            return cached
+        candidate = self.root / "exports" / f"comparison-{comparison_id}"
+        if (candidate / "comparison.json").is_file() and (candidate / "preview.svg").is_file():
+            self.comparisons[comparison_id] = candidate
+            return candidate
+        return None
 
     def _index_cache_path(self) -> Path:
         return self.root / "data" / "cache" / "catalog_index.json"
@@ -216,7 +334,11 @@ class ResearchApp:
 
         # 2. User-generated local saved runs in exports/
         exports_dir = self.root / "exports"
-        dir_names = sorted(e.name for e in os.scandir(exports_dir) if e.is_dir()) if exports_dir.is_dir() else []
+        if exports_dir.is_dir():
+            with os.scandir(exports_dir) as entries:
+                dir_names = sorted(e.name for e in entries if e.is_dir())
+        else:
+            dir_names = []
         for dname in dir_names:
             if dname.startswith("comparison-"):
                 continue
@@ -224,8 +346,12 @@ class ResearchApp:
             path = parent / "snapshot.json"
             try:
                 st = path.stat()
-                if dname.startswith("app-") and not (parent / "app-selection.json").is_file():
-                    continue
+                if dname.startswith("app-"):
+                    if not (parent / "app-selection.json").is_file():
+                        continue
+                    rid_match = re.search(r"-([a-f0-9]{32})$", dname)
+                    if rid_match:
+                        self._result_dir_index[rid_match[1]] = parent
                 ckey = (path, st.st_mtime_ns, st.st_size)
                 cached = self._run_cache.get(ckey)
                 if cached is None:
@@ -294,9 +420,9 @@ class ResearchApp:
 
         saved_comparisons.sort(key=lambda item: item["saved_at"] or "", reverse=True)
         return dict(
-            token=self.token,
             offline=self.offline,
             today=date.today().isoformat(),
+            env_warning=None if self.offline else check_env_permissions(self.root / ".env"),
             providers=self.provider_status(),
             runs=runs,
             saved_comparisons=saved_comparisons,
@@ -335,7 +461,7 @@ class ResearchApp:
             input_start=payload["query"]["start"],
             input_end=payload["query"]["end"],
             selected_vintages=data["selected_vintages"],
-            saved_vintages=sorted(payload["vintages"]),
+            saved_vintages=sorted(data["metadata"]),
             available_vintages=data["available_vintages"],
             as_of=payload["query"]["as_of"],
             calculation=payload.get("view", {}).get("calculation", data.get("analysis", {}).get("preview", "level")),
@@ -531,6 +657,7 @@ class ResearchApp:
         atomic_write_bytes(output / "app-selection.json", canonical(result))
         self.results[result_id] = output
         self.runs[saved_run_id] = output / "snapshot.json"
+        self._prune_exports()
         return result
 
     def analyze_provider(self, request: dict) -> dict:
@@ -660,6 +787,7 @@ class ResearchApp:
         atomic_write_bytes(output / "app-selection.json", canonical(result))
         self.results[result_id] = output
         self.runs[saved_run_id] = output / "snapshot.json"
+        self._prune_exports()
         return result
 
     analyze_bls = analyze_provider
@@ -673,10 +801,13 @@ class ResearchApp:
             or any(not isinstance(x, str) for x in ids)
         ):
             raise ResearchError("Choose 2 to 6 displayed indicators for one graph.")
-        if len(ids) != len(set(ids)) or any(x not in self.results for x in ids):
+        if len(ids) != len(set(ids)):
+            raise ResearchError("A selected result is unavailable. Display the indicators again.")
+        resolved_dirs = [self.resolve_result(x) for x in ids]
+        if any(d is None for d in resolved_dirs):
             raise ResearchError("A selected result is unavailable. Display the indicators again.")
 
-        results = [json.loads(read_export(self.results[x] / "app-selection.json")) for x in ids]
+        results = [json.loads(read_export(d / "app-selection.json")) for d in resolved_dirs]
         if "frequency_options" in request:
             from .frequency_comparison import configured_comparison
             data = configured_comparison(
@@ -722,6 +853,7 @@ class ResearchApp:
         output = self.root / "exports" / f"comparison-{comparison_id}"
         export_comparison(data, output, recession_bands=bands)
         self.comparisons[comparison_id] = output
+        self._prune_exports()
         return dict(
             id=comparison_id,
             **data,
@@ -737,9 +869,7 @@ class ResearchApp:
         comparison_id = request.get("comparison_id")
         if not isinstance(comparison_id, str) or not re.fullmatch(r"[a-f0-9]{32}", comparison_id):
             raise ResearchError("Choose a saved comparison.")
-        if comparison_id not in self.comparisons:
-            self.catalog()
-        path = self.comparisons.get(comparison_id)
+        path = self.resolve_comparison(comparison_id)
         if path is None:
             raise ResearchError("Saved comparison is unavailable.")
         data = json.loads(read_export(path / "comparison.json"))
@@ -767,8 +897,8 @@ class ResearchApp:
         snapshot_id, payload, data = self.source(run_id)
         if payload.get("evidence_kind") != "live API":
             raise ResearchError("Only saved live-source runs can be compared.")
-        vintages = sorted(payload["vintages"]) if payload.get("schema_version") not in (5, 6, 7, 8) else ["snapshot"]
         metadata = data["metadata"]
+        vintages = ["snapshot"] if payload.get("schema_version") in (5, 6, 7, 8) else sorted(metadata)
         return dict(
             run_id=run_id,
             series_id=payload["series_id"],
@@ -803,7 +933,7 @@ class ResearchApp:
                 vintage_date = None
                 vintage_kind = "retrieval snapshot (no historical vintage)"
             else:
-                if vintage not in payload["vintages"]:
+                if vintage not in data["metadata"]:
                     raise ResearchError("This vintage has no saved observations; choose a retrieved vintage.")
                 view = selection_payload(
                     payload,
@@ -850,21 +980,52 @@ class ResearchApp:
             request.get("display_units"),
         )
 
+    def _prune_jobs_unlocked(self, *, keep_id: str | None = None) -> None:
+        now = time.monotonic()
+        for old_id in list(self.jobs.keys()):
+            if old_id == keep_id:
+                continue
+            entry = self.jobs[old_id]
+            if entry.get("status") != "working" and (now - entry.get("_ts", now)) > self.JOB_TTL_SECONDS:
+                del self.jobs[old_id]
+        if len(self.jobs) > self.MAX_JOBS:
+            for old_id in list(self.jobs.keys()):
+                if len(self.jobs) <= self.MAX_JOBS:
+                    break
+                if old_id != keep_id and self.jobs[old_id].get("status") != "working":
+                    del self.jobs[old_id]
+
+    def _record_job(self, job_id: str, state: dict) -> None:
+        with self._jobs_lock:
+            self.jobs[job_id] = {**state, "_ts": time.monotonic()}
+            self._prune_jobs_unlocked(keep_id=job_id)
+
     def submit(self, function, request: dict) -> dict:
         job_id = uuid4().hex
-        self.jobs[job_id] = dict(status="working")
+        with self._jobs_lock:
+            self._prune_jobs_unlocked()
+            pending = sum(1 for item in self.jobs.values() if item.get("status") == "working")
+            if pending >= self.MAX_PENDING_JOBS:
+                raise JobQueueFullError(
+                    "Too many concurrent analysis jobs are queued. Wait for active operations to complete."
+                )
+            self.jobs[job_id] = dict(status="working", _ts=time.monotonic())
+            self._prune_jobs_unlocked(keep_id=job_id)
 
         def work():
             try:
-                self.jobs[job_id] = dict(status="complete", result=function(request))
+                self._record_job(job_id, dict(status="complete", result=function(request)))
             except ResearchError as exc:
-                self.jobs[job_id] = dict(status="failed", message=str(exc))
+                self._record_job(job_id, dict(status="failed", message=str(exc)))
             except Exception:
-                self.jobs[job_id] = dict(
-                    status="failed",
-                    message=(
-                        "Local processing failed. Verify the selected inputs and local setup; "
-                        "existing snapshots and exports are preserved."
+                self._record_job(
+                    job_id,
+                    dict(
+                        status="failed",
+                        message=(
+                            "Local processing failed. Verify the selected inputs and local setup; "
+                            "existing snapshots and exports are preserved."
+                        ),
                     ),
                 )
 
@@ -917,28 +1078,65 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
         def log_message(self, *args):
             pass  # Suppress default stderr logging to prevent accidental URL/header leakage.
 
-        def allowed(self, post: bool = False) -> bool:
+        def host_allowed(self) -> bool:
             hosts = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
             origin = self.headers.get("Origin")
             return (
                 self.headers.get("Host") in hosts
                 and (origin is None or origin in {f"http://{h}" for h in hosts})
                 and self.headers.get("Sec-Fetch-Site") not in ("cross-site",)
-                and (not post or secrets.compare_digest(self.headers.get("X-Research-Token", ""), app.token))
             )
 
-        def send(self, value, content_type: str = "application/json", status: int = 200, filename: str | None = None):
+        def has_valid_header_token(self) -> bool:
+            provided = self.headers.get("X-Research-Token", "")
+            return bool(provided) and secrets.compare_digest(provided, app.token)
+
+        def has_valid_cookie(self) -> bool:
+            raw_cookie = self.headers.get("Cookie", "")
+            if not raw_cookie:
+                return False
+            jar = SimpleCookie()
+            try:
+                jar.load(raw_cookie)
+            except CookieError:
+                return False
+            morsel = jar.get("econ_research_session")
+            return morsel is not None and secrets.compare_digest(morsel.value, app.cookie_token)
+
+        def allowed(self, *, require_auth: bool = True, post: bool = False) -> bool:
+            if not self.host_allowed():
+                return False
+            if not require_auth:
+                return True
+            if post:
+                return self.has_valid_header_token()
+            return self.has_valid_header_token() or self.has_valid_cookie()
+
+        def send(
+            self,
+            value,
+            content_type: str = "application/json",
+            status: int = 200,
+            filename: str | None = None,
+            set_session_cookie: bool = False,
+        ):
             body = canonical(value) if isinstance(value, (dict, list)) else value
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.send_header(
                 "Content-Security-Policy",
                 "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
                 "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
             )
+            if set_session_cookie:
+                self.send_header(
+                    "Set-Cookie",
+                    f"econ_research_session={app.cookie_token}; HttpOnly; SameSite=Strict; Path=/",
+                )
             if filename:
                 self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
             self.end_headers()
@@ -948,34 +1146,62 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
                 pass
 
         def do_GET(self):
-            if not self.allowed():
+            if not self.host_allowed():
                 return self.send({"message": "Local requests only."}, status=403)
             path = urlsplit(self.path).path
 
+            # Static HTML/JS/CSS shell assets load first so the browser can extract `#token=<secret>`
+            if path in STATIC_ROUTES:
+                name = STATIC_ROUTES[path]
+                ext = name.rsplit(".", 1)[1]
+                return self.send((assets / name).read_bytes(), CONTENT_TYPES[ext])
+
+            # All data, job, and export download routes require bearer token or authenticated session cookie
+            if not self.allowed(require_auth=True, post=False):
+                return self.send(
+                    {"message": "Session authentication required. Open the authenticated URL printed in the console."},
+                    status=403,
+                )
+            mint_cookie = self.has_valid_header_token() and not self.has_valid_cookie()
+
             if path == "/api/catalog":
-                return self.send(app.catalog())
+                return self.send(app.catalog(), set_session_cookie=mint_cookie)
             if path == "/api/calendar":
-                return self.send(calendar_payload(app.root, [s["id"] for s in indicators()]))
+                try:
+                    return self.send(
+                        calendar_payload(app.root, [s["id"] for s in indicators()]),
+                        set_session_cookie=mint_cookie,
+                    )
+                except (ResearchError, ValueError, KeyError, OSError) as exc:
+                    return self.send({"message": f"Release calendar validation failed: {exc}"}, status=500)
             if path == "/api/revisions":
                 try:
-                    return self.send(latest_gdpc1_revision(app.root))
+                    return self.send(latest_gdpc1_revision(app.root), set_session_cookie=mint_cookie)
                 except ResearchError as exc:
                     return self.send({"message": str(exc)}, status=404)
 
             pair_run = re.fullmatch(r"/api/pair-run/([a-f0-9]{24})", path)
             if pair_run:
                 try:
-                    return self.send(app.pair_run(pair_run[1]))
+                    return self.send(app.pair_run(pair_run[1]), set_session_cookie=mint_cookie)
                 except ResearchError as exc:
                     return self.send({"message": str(exc)}, status=404)
 
             if path.startswith("/api/jobs/"):
                 job_id = path.rsplit("/", 1)[1]
-                return self.send(app.jobs.get(job_id, {"status": "failed", "message": "Unknown operation."}))
+                with app._jobs_lock:
+                    app._prune_jobs_unlocked(keep_id=job_id)
+                    raw_state = app.jobs.get(job_id)
+                    job_state = (
+                        {k: v for k, v in raw_state.items() if not k.startswith("_")}
+                        if raw_state is not None
+                        else {"status": "failed", "message": "Unknown operation."}
+                    )
+                return self.send(job_state, set_session_cookie=mint_cookie)
 
             match = re.fullmatch(r"/download/([a-f0-9]{32})/(excel|csv|native-csv)", path)
             if match:
-                comparison = app.comparisons.get(match[1])
+                comparison = app.resolve_comparison(match[1])
                 if comparison:
                     name = (
                         "comparison.xlsx"
@@ -990,11 +1216,16 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
                         else "text/csv; charset=utf-8"
                     )
                     try:
-                        return self.send(read_export(comparison / name), mime, filename=name)
+                        return self.send(
+                            read_export(comparison / name),
+                            mime,
+                            filename=name,
+                            set_session_cookie=mint_cookie,
+                        )
                     except ResearchError as exc:
                         return self.send({"message": str(exc)}, status=503)
 
-                output = app.results.get(match[1])
+                output = app.resolve_result(match[1])
                 if output:
                     if match[2] == "native-csv":
                         return self.send({"message": "Native comparison CSV is unavailable."}, status=404)
@@ -1013,20 +1244,21 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
                             else "text/csv; charset=utf-8"
                         )
                         download_name = f"{data['series_id']}-{match[2]}{Path(name).suffix}"
-                        return self.send(read_export(output / name), mime, filename=download_name)
+                        return self.send(
+                            read_export(output / name),
+                            mime,
+                            filename=download_name,
+                            set_session_cookie=mint_cookie,
+                        )
                     except ResearchError as exc:
                         return self.send({"message": str(exc)}, status=503)
-
-            if path in STATIC_ROUTES:
-                name = STATIC_ROUTES[path]
-                ext = name.rsplit(".", 1)[1]
-                return self.send((assets / name).read_bytes(), CONTENT_TYPES[ext])
 
             self.send({"message": "Not found."}, status=404)
 
         def do_POST(self):
-            if not self.allowed(True):
+            if not self.allowed(require_auth=True, post=True):
                 return self.send({"message": "Local request authorization failed."}, status=403)
+            mint_cookie = not self.has_valid_cookie()
             try:
                 length = int(self.headers.get("Content-Length", "0"))
                 if not (0 < length <= 16384) or self.headers.get("Content-Type") != "application/json":
@@ -1036,19 +1268,27 @@ def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
                     raise ValueError("Payload must be a JSON object.")
 
                 if self.path == "/api/open":
-                    return self.send(app.submit(lambda b: app.describe(b.get("run_id")), body))
+                    return self.send(
+                        app.submit(lambda b: app.describe(b.get("run_id")), body),
+                        set_session_cookie=mint_cookie,
+                    )
                 if self.path == "/api/analyze":
-                    return self.send(app.submit(app.analyze, body))
+                    return self.send(app.submit(app.analyze, body), set_session_cookie=mint_cookie)
                 if self.path == "/api/compare":
-                    return self.send(app.submit(app.compare, body))
+                    return self.send(app.submit(app.compare, body), set_session_cookie=mint_cookie)
                 if self.path == "/api/comparison/open":
-                    return self.send(app.submit(app.open_comparison, body))
+                    return self.send(app.submit(app.open_comparison, body), set_session_cookie=mint_cookie)
                 if self.path == "/api/saved-pair":
-                    return self.send(app.submit(app.compare_saved_pair, body))
+                    return self.send(app.submit(app.compare_saved_pair, body), set_session_cookie=mint_cookie)
                 if self.path == "/api/vintages":
-                    return self.send(app.submit(lambda b: app.fresh_dates(b.get("series_id")), body))
+                    return self.send(
+                        app.submit(lambda b: app.fresh_dates(b.get("series_id")), body),
+                        set_session_cookie=mint_cookie,
+                    )
                 if self.path == "/api/revisions/refresh":
-                    return self.send(app.submit(app.refresh_gdp_revision, body))
+                    return self.send(app.submit(app.refresh_gdp_revision, body), set_session_cookie=mint_cookie)
+            except JobQueueFullError as exc:
+                return self.send({"message": str(exc)}, status=429)
             except (ValueError, TypeError):
                 return self.send({"message": "Invalid request."}, status=400)
             self.send({"message": "Not found."}, status=404)
@@ -1069,8 +1309,9 @@ def main(argv: list[str] | None = None) -> int:
     app = ResearchApp(offline=args.offline, render=args.render_workbook)
     try:
         with server_for(app, args.port) as server:
+            launch_url = f"http://127.0.0.1:{server.server_port}/#token={app.token}"
             print(
-                f"U.S. Macroeconomic Research Platform: http://127.0.0.1:{server.server_port} (Ctrl+C to stop)",
+                f"U.S. Macroeconomic Research Platform: {launch_url} (Ctrl+C to stop)",
                 flush=True,
             )
             server.serve_forever()

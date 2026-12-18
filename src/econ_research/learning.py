@@ -9,16 +9,29 @@ from .transformations import calculate, definitions
 VERSION = '1.0.0'
 CATEGORIES = {'Gross Domestic Product': 'Growth and national accounts',
               'Employment Situation': 'Labor', 'Consumer Price Index': 'Inflation and prices'}
+_REGISTRY_CACHE: dict[tuple[str, int, int], dict[str, dict]] = {}
+
+
+def _registry_by_id(root: Path | None = None) -> dict[str, dict]:
+    base = root or Path(__file__).resolve().parents[2]
+    path = base / 'metadata/SERIES_REGISTRY.json'
+    st = path.stat()
+    key = (str(path), st.st_mtime_ns, st.st_size)
+    cached = _REGISTRY_CACHE.get(key)
+    if cached is None:
+        _REGISTRY_CACHE.clear()
+        cached = {r['identifier']: r for r in json.loads(path.read_bytes())['records']}
+        _REGISTRY_CACHE[key] = cached
+    return cached
 
 
 def series_definition(series_id: str) -> dict:
-    """Read the authoritative reviewed registry; category mapping follows roadmap taxonomy."""
+    """Read the authoritative reviewed registry with mtime-validated in-memory caching."""
     from .native import PROFILES
-    p=PROFILES.get(series_id,{})
+    p = PROFILES.get(series_id, {})
     if p.get('coverage_version'):
-        return dict(category=p['category'],definition=p['definition'],concept=p['meaning'],source_agency=p['source_agency'])
-    path = Path(__file__).resolve().parents[2] / 'metadata/SERIES_REGISTRY.json'
-    record = next(r for r in json.loads(path.read_bytes())['records'] if r['identifier'] == series_id)
+        return dict(category=p['category'], definition=p['definition'], concept=p['meaning'], source_agency=p['source_agency'])
+    record = _registry_by_id()[series_id]
     return dict(category=CATEGORIES[record['release_category']], definition=record['description'],
                 concept=record['economic_concept'], source_agency=record['source_agency'])
 
@@ -73,14 +86,41 @@ def explain(row: dict) -> dict:
                        + ' Positive growth means a higher price level; this is not growth in real spending.')
     elif sid == 'PCEC96':
         meaning = 'The year-over-year change in inflation-adjusted personal consumption expenditures measures real spending growth. The published level is at an annual rate; the ratio does not require another annualization and is not a forecast.'
-    else:
+    elif sid in ('DGORDER', 'NEWORDER', 'ANXAVS'):
+        m3_descriptions = {
+            'DGORDER': 'nominal manufacturers’ new orders for durable goods',
+            'NEWORDER': 'nominal manufacturers’ new orders for nondefense capital goods excluding aircraft (core capital goods orders)',
+            'ANXAVS': 'nominal manufacturers’ value of shipments for nondefense capital goods excluding aircraft (core capital goods shipments)',
+        }
+        flow_note = (
+            'Orders reflect new commitments for future delivery rather than realized current-period equipment production.'
+            if sid in ('DGORDER', 'NEWORDER')
+            else 'Shipments reflect delivered capital equipment valued in current dollars rather than forward order commitments.'
+        )
+        meaning = (
+            f'The relative change in {m3_descriptions[sid]} measures nominal monthly order or shipment momentum in the U.S. Census Bureau M3 survey. '
+            f'{flow_note} Values are in current nominal dollars (not inflation-adjusted); price changes and real volume changes both affect the percentage change. This change is not annualized.'
+        )
+    elif sid == 'GDPC1':
         meaning = 'The relative change in inflation-adjusted domestic output measures real GDP growth over the selected horizon, rather than a change in current-dollar spending.'
         if spec['exponent'] == 4:
             meaning += ' The fourth power compounds this single quarterly pace for four quarters. It is an annualized rate, not realized year-over-year growth or a forecast.'
         else:
             meaning += ' This change is not annualized.'
+    else:
+        info = series_definition(sid)
+        meaning = (
+            f"The {spec['label'].lower()} measures the relative change in {info['definition'].rstrip('.')} "
+            f"(input units: {row['input_units']})."
+        )
+        if spec['exponent'] == 4:
+            meaning += ' The fourth power compounds a single quarterly pace over four quarters at an annualized rate.'
+        elif spec['exponent'] == 12:
+            meaning += ' The twelfth power compounds a single monthly pace over twelve months at an annualized rate.'
+        else:
+            meaning += ' This periodic change is not annualized.'
     horizon = ('one year earlier (same calendar period)' if spec['lag_periods'] in (4, 12)
-               else 'the immediately preceding quarter' if sid == 'GDPC1' else 'the immediately preceding month')
+               else 'the immediately preceding quarter' if row['frequency'].startswith('Quarterly') else 'the immediately preceding month')
     meaning += f' The comparison is with {horizon}. Short-run and year-over-year changes answer different questions; the earlier endpoint can create base effects.'
     assumptions = [
         f"Both inputs use vintage {row['vintage_date']}, native {row['frequency'].lower()} periods and {row['seasonal_adjustment']}. No cross-vintage mixing, frequency conversion or imputation.",
@@ -92,6 +132,8 @@ def explain(row: dict) -> dict:
         assumptions.append('GDPC1 levels are seasonally adjusted at an annual rate (SAAR). Ratios compare the same scaling; do not divide these levels by four or annualize an already annualized growth rate. Chained-dollar components need not be additive.')
     if sid == 'CPIAUCSL':
         assumptions.append('Seasonal adjustment removes estimated recurring seasonal patterns and can be revised. These SA changes are not interchangeable with headline unadjusted (NSA) changes. The index base is not a percent inflation rate.')
+    if sid in ('DGORDER', 'NEWORDER', 'ANXAVS'):
+        assumptions.append('Census M3 series are reported in millions of current (nominal) dollars, seasonally adjusted. Because values are not deflated, nominal percent changes combine quantity and price movements.')
     inputs = [dict(variable='x[t]', date=current_date, original_value=current, units=row['input_units']),
               dict(variable='x[t-lag]', date=lag_date, original_value=lagged, units=row['input_units'])]
     substitution = spec['formula'].replace('x[t-lag]', f'({lagged})').replace('x[t]', f'({current})') if status == 'ok' else None

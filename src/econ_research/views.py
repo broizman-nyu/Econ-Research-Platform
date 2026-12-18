@@ -11,6 +11,8 @@ def selection_payload(source: dict, parent_id: str, start: str, end: str,
     payload = deepcopy(source)
     payload.pop('normalized_sha256', None)
     payload.pop('analysis', None)
+    if isinstance(payload.get('vintages'), dict) and vintage in payload['vintages']:
+        payload['vintages'] = {vintage: payload['vintages'][vintage]}
     payload.update(schema_version=4, view=dict(version=1, parent_snapshot_id=parent_id,
                    start=start, end=end, vintage=vintage, calculation=calculation))
     return payload

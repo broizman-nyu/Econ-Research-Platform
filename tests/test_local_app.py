@@ -87,9 +87,10 @@ class LocalAppTests(unittest.TestCase):
         server=server_for(app,0);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         url=f'http://127.0.0.1:{server.server_port}'
         try:
-            with urllib.request.urlopen(url+'/api/catalog') as r:
-                catalog=json.load(r);self.assertTrue(catalog['offline'])
-            for path,headers,body in [('/api/catalog',{'Host':'attacker.invalid'},None),('/api/catalog',{'Origin':'https://attacker.invalid'},None),('/api/analyze',{'Content-Type':'application/json'},b'{}'),('/.env',{},None),('/download/../../.env',{},None)]:
+            auth_req=urllib.request.Request(url+'/api/catalog',headers={'X-Research-Token':app.token})
+            with urllib.request.urlopen(auth_req) as r:
+                catalog=json.load(r);self.assertTrue(catalog['offline']);self.assertNotIn('token',catalog)
+            for path,headers,body in [('/api/catalog',{},None),('/api/catalog',{'Host':'attacker.invalid','X-Research-Token':app.token},None),('/api/catalog',{'Origin':'https://attacker.invalid','X-Research-Token':app.token},None),('/api/analyze',{'Content-Type':'application/json'},b'{}'),('/.env',{},None),('/download/../../.env',{},None)]:
                 request=urllib.request.Request(url+path,data=body,headers=headers)
                 with self.assertRaises(urllib.error.HTTPError) as caught: urllib.request.urlopen(request)
                 self.assertIn(caught.exception.code,(403,404))

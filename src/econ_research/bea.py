@@ -27,6 +27,8 @@ _blocked_until = 0.0
 def load_key(env_file=None):
     key = os.environ.get('BEA_API_KEY', '').strip()
     if not key and env_file is not None:
+        from .io_safety import check_env_permissions
+        check_env_permissions(env_file)
         try:
             lines = Path(env_file).read_text(encoding='utf-8-sig').splitlines()
         except OSError:

@@ -433,7 +433,7 @@ async function runPairComparison() {
     }
     const response = await fetch("/api/saved-pair", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Research-Token": catalog.token },
+      headers: { "Content-Type": "application/json", "X-Research-Token": P.getToken() },
       body: JSON.stringify({
         selections: [selected("A"), selected("B")],
         start: $("from").value,

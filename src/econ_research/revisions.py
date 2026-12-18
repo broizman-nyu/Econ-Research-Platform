@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
+import json
 from pathlib import Path
 
 from .fred import ResearchError
@@ -133,14 +134,28 @@ def verified_gdpc1_revision(root: Path) -> dict:
 
 
 def latest_gdpc1_revision(root: Path) -> dict:
-    """Prefer the newest explicit refresh in data/revisions; fall back to the verified baseline."""
+    """Prefer the newest valid explicit refresh in data/revisions; pre-check schema before replay."""
     candidates = []
     revisions_dir = root / "data/revisions"
     if revisions_dir.is_dir():
-        for path in revisions_dir.glob("*.json"):
-            snapshot_id, payload, normalized = replay(path)
-            if payload.get("schema_version") != 2 or payload.get("evidence_kind") != "live API":
-                raise ResearchError("A saved GDP revision refresh has invalid provenance.")
-            report = compare_vintages(normalized, snapshot_id)
-            candidates.append((report["later_vintage"], payload["created_at"], report))
+        for path in sorted(revisions_dir.glob("*.json")):
+            try:
+                if path.stat().st_size > 16_000_000:
+                    continue
+                raw_bundle = json.loads(path.read_bytes())
+                if not isinstance(raw_bundle, dict):
+                    continue
+                raw_payload = raw_bundle.get("payload")
+                if (
+                    not isinstance(raw_payload, dict)
+                    or raw_payload.get("schema_version") != 2
+                    or raw_payload.get("series_id") != "GDPC1"
+                    or raw_payload.get("evidence_kind") != "live API"
+                ):
+                    continue
+                snapshot_id, payload, normalized = replay(path)
+                report = compare_vintages(normalized, snapshot_id)
+                candidates.append((report["later_vintage"], payload["created_at"], report))
+            except (ResearchError, OSError, ValueError, KeyError, TypeError):
+                continue
     return max(candidates, key=lambda item: (item[0], item[1]))[2] if candidates else verified_gdpc1_revision(root)
