@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RELEASE_REGISTRY",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "release_id",
+          "name",
+          "agency",
+          "official_source_url",
+          "calendar_url",
+          "calendar_verified_at",
+          "scheduled_publication_time",
+          "actual_publication_time",
+          "timezone",
+          "reference_period",
+          "publication_status",
+          "headline_series",
+          "components",
+          "revision_potential",
+          "historical_depth",
+          "adjustment_availability",
+          "analytical_usefulness",
+          "limitations",
+          "validation_evidence",
+          "last_validation_date"
+        ],
+        "properties": {
+          "release_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "agency": {
+            "type": "string",
+            "minLength": 1
+          },
+          "official_source_url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calendar_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "calendar_verified_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scheduled_publication_time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual_publication_time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference_period": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publication_status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "published",
+              "unknown"
+            ]
+          },
+          "headline_series": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "revision_potential": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "historical_depth": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "adjustment_availability": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "analytical_usefulness": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "validation_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scope",
+                "artifact",
+                "verified_at"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "verified offline",
+                    "verified live"
+                  ]
+                },
+                "artifact": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "verified_at": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "last_validation_date": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

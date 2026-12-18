@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Release data comparison | U.S. Macroeconomic Research Platform</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/presentation.js"></script>
+  <script defer src="/release-data.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">US</span>
+      <span class="brand-text">
+        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
+        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+      </span>
+    </a>
+    <nav class="top-links" aria-label="Analyst workspaces">
+      <a href="/">Indicator Workbench</a>
+      <a href="/frequency.html">Multi-Frequency Lab</a>
+      <a href="/saved-pair.html">Pair Econometrics</a>
+      <a href="/revisions.html">Vintage Revisions</a>
+      <a href="/release-data.html" aria-current="page">Release Monitor</a>
+      <a href="/calendar.html">Release Calendar</a>
+    </nav>
+  </header>
+
+  <main class="workspace-page release-data">
+    <section class="page-hero">
+      <div class="eyebrow">Batch Retrieval &amp; Common-Base Path Tracking</div>
+      <h1>Release data comparison</h1>
+      <p>
+        Select 1 to 6 U.S. national statistical releases, load their latest verified snapshots or query live agency
+        databases, and compare normalized post-release trajectories from a shared reference date.
+      </p>
+    </section>
+
+    <div class="preset-strip" aria-label="Release monitor bundles">
+      <span class="preset-label">Bundles</span>
+      <button type="button" class="preset-chip" data-bundle="CPIAUCSL,PCEPI,FEDFUNDS">Prices &amp; Policy (CPI, PCE, Fed Funds)</button>
+      <button type="button" class="preset-chip" data-bundle="CES0000000001,UNRATE">Labor Report (Payrolls &amp; Unemployment)</button>
+      <button type="button" class="preset-chip" data-bundle="CPIAUCSL,UNRATE,FEDFUNDS">Dual Mandate &amp; Policy Rate</button>
+    </div>
+
+    <section class="card">
+      <label for="search">Filter U.S. release catalog (up to 6 selected)</label>
+      <input id="search" type="search" placeholder="Search by series name, ticker, or agency…">
+      <div id="choices"></div>
+      <p id="selected" class="hint text-primary-strong"></p>
+
+      <div class="toolbar-row mt-10">
+        <div>
+          <label for="start">From (native period start)</label>
+          <input id="start" type="date" value="2019-01-01">
+        </div>
+        <div>
+          <label for="end">Through</label>
+          <input id="end" type="date">
+        </div>
+      </div>
+
+      <div class="toolbar-actions mt-14">
+        <button id="saved" type="button">Load Latest Saved / Baseline Snapshots</button>
+        <button id="retrieve" type="button" class="secondary">Query Live Agency Databases</button>
+      </div>
+
+      <p id="status" role="status"></p>
+      <p id="error" role="alert" hidden></p>
+      <div id="sources" class="kpi-grid"></div>
+    </section>
+
+    <section id="comparison" class="card" hidden>
+      <div class="eyebrow">Normalized Multi-Release Trajectory</div>
+      <h2>Compare Paths on Shared Base Date</h2>
+      <p class="hint">
+        Each series retains its native release dates without interpolation. Indexing compares relative directional
+        trajectories across heterogeneous units.
+      </p>
+
+      <div class="toolbar-row">
+        <div>
+          <label for="view">Normalization formula</label>
+          <select id="view">
+            <option value="indexed">Index to Base Period = 100 (positive series)</option>
+            <option value="base_change">(Value − Base) / |Base| × 100 (supports signed balances)</option>
+          </select>
+        </div>
+        <div>
+          <label for="base">Shared observed base date</label>
+          <select id="base"></select>
+        </div>
+        <div class="flex-auto-none">
+          <button id="graph" type="button">Render Normalized Graph</button>
+        </div>
+      </div>
+
+      <div id="graphResult" class="mt-18" hidden>
+        <div class="summary-top mb-10">
+          <p id="note" class="hint m-0"></p>
+          <div class="downloads">
+            <a id="excel" download>Excel (.xlsx)</a>
+            <a id="csv" download>Normalized CSV</a>
+            <a id="native" download>Native CSV</a>
+            <button id="downloadSvg" type="button" class="secondary">SVG</button>
+            <button id="downloadPng" type="button" class="secondary">PNG</button>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div id="chart" role="img" aria-label="Selected release indicator comparison"></div>
+        </div>
+        <div class="table-scroll mt-16">
+          <table>
+            <thead id="head"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "econ-research-platform"
+version = "1.0.0"
+description = "U.S. Macroeconomic Research Platform: multi-agency federal data ingestion, ALFRED real-time vintage tracking, deterministic transformations, and reproducible Excel/SVG analytics."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Brett Roizman" }
+]
+keywords = ["macroeconomics", "fred", "alfred", "bls", "bea", "census", "time-series", "econometrics"]
+dependencies = [
+  "openpyxl>=3.1.5",
+]
+
+[project.scripts]
+econ-research = "econ_research.local_app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

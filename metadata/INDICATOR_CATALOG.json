@@ -1,0 +1,1293 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "id": "DGORDER",
+      "provider": "FRED",
+      "concept_group": "Census M3 nominal manufacturing orders and shipments",
+      "aliases": [
+        "Manufacturers' New Orders: Durable Goods",
+        "M3 durable goods orders"
+      ]
+    },
+    {
+      "id": "NEWORDER",
+      "provider": "FRED",
+      "concept_group": "Census M3 nominal manufacturing orders and shipments",
+      "aliases": [
+        "Manufacturers' New Orders: Nondefense Capital Goods Excluding Aircraft",
+        "M3 core capital goods orders"
+      ]
+    },
+    {
+      "id": "ANXAVS",
+      "provider": "FRED",
+      "concept_group": "Census M3 nominal manufacturing orders and shipments",
+      "aliases": [
+        "Manufacturers' Value of Shipments: Nondefense Capital Goods Excluding Aircraft",
+        "M3 core capital goods shipments"
+      ]
+    },
+    {
+      "id": "A008RL1Q225SBEA",
+      "provider": "FRED",
+      "concept_group": "BEA real nonresidential investment annualized quarter-over-quarter growth"
+    },
+    {
+      "id": "Y033RL1Q225SBEA",
+      "provider": "FRED",
+      "concept_group": "BEA real nonresidential investment annualized quarter-over-quarter growth"
+    },
+    {
+      "id": "A009RL1Q225SBEA",
+      "provider": "FRED",
+      "concept_group": "BEA real nonresidential investment annualized quarter-over-quarter growth"
+    },
+    {
+      "id": "Y001RL1Q225SBEA",
+      "provider": "FRED",
+      "concept_group": "BEA real nonresidential investment annualized quarter-over-quarter growth"
+    },
+    {
+      "id": "GDPC1",
+      "provider": "FRED",
+      "concept_group": "Real GDP provider variants",
+      "variant_note": "Related economic concept; provider units, adjustment, definitions and vintage coverage must be checked separately. Not automatically interchangeable."
+    },
+    {
+      "id": "UNRATE",
+      "provider": "FRED",
+      "concept_group": "Unemployment rate provider variants",
+      "variant_note": "Related economic concept; provider units, adjustment, definitions and vintage coverage must be checked separately. Not automatically interchangeable."
+    },
+    {
+      "id": "CPIAUCSL",
+      "provider": "FRED",
+      "concept_group": "Headline CPI provider variants",
+      "variant_note": "Related economic concept; provider units, adjustment, definitions and vintage coverage must be checked separately. Not automatically interchangeable."
+    },
+    {
+      "id": "LNS14000000",
+      "provider": "BLS",
+      "concept_group": "Unemployment rate provider variants",
+      "variant_note": "Related economic concept; provider units, adjustment, definitions and vintage coverage must be checked separately. Not automatically interchangeable."
+    },
+    {
+      "id": "CES0000000001",
+      "provider": "BLS",
+      "concept_group": "Payroll employment provider variants",
+      "variant_note": "Related economic concept; provider units, adjustment, definitions and vintage coverage must be checked separately. Not automatically interchangeable."
+    },
+    {
+      "id": "PAYEMS",
+      "provider": "FRED",
+      "name": "Total nonfarm payroll employment (FRED)",
+      "category": "Labor",
+      "definition": "All employees on total nonfarm payrolls. FRED counterpart of BLS CES0000000001; not an independent source.",
+      "units": "Thousands of Persons",
+      "frequency": "Monthly",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "methodology_url": "https://fred.stlouisfed.org/series/PAYEMS",
+      "concept_group": "Payroll employment provider variants",
+      "variant_note": "Related economic concept; provider units, adjustment, definitions and vintage coverage must be checked separately. Not automatically interchangeable."
+    },
+    {
+      "id": "BEA_GDP",
+      "provider": "BEA",
+      "concept_group": "Real GDP provider variants",
+      "variant_note": "Related economic concept; provider units, adjustment, definitions and vintage coverage must be checked separately. Not automatically interchangeable."
+    },
+    {
+      "id": "BEA_PCE",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_GPDI",
+      "provider": "BEA"
+    },
+    {
+      "id": "CENSUS_PERMITS",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_STARTS",
+      "provider": "Census"
+    },
+    {
+      "id": "BEA_GOV",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_EXPORTS",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_IMPORTS",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_DURABLES",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_NONDURABLES",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_SERVICES",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_NONRES",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_RESIDENTIAL",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_NGDP",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_NPCE",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_NGPDI",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_NGOV",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_NEXPORTS",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_NIMPORTS",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_GDP_GROWTH",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_PCE_CONTRIB",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_GPDI_CONTRIB",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_GOV_CONTRIB",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_NETEXPORT_CONTRIB",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_PI",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_DPI",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_PCE_MONTHLY",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_SAVING_RATE",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_REAL_DPI",
+      "provider": "BEA"
+    },
+    {
+      "id": "PCEC96",
+      "provider": "FRED"
+    },
+    {
+      "id": "DGDSRX1",
+      "provider": "FRED"
+    },
+    {
+      "id": "PCESC96",
+      "provider": "FRED"
+    },
+    {
+      "id": "TOTALSL",
+      "provider": "FRED"
+    },
+    {
+      "id": "REVOLSL",
+      "provider": "FRED"
+    },
+    {
+      "id": "TDSP",
+      "provider": "FRED"
+    },
+    {
+      "id": "BEA_PCE_PRICE",
+      "provider": "BEA"
+    },
+    {
+      "id": "BEA_CORE_PCE_PRICE",
+      "provider": "BEA"
+    },
+    {
+      "id": "CES1000000001",
+      "provider": "BLS"
+    },
+    {
+      "id": "CES2000000001",
+      "provider": "BLS"
+    },
+    {
+      "id": "CES3000000001",
+      "provider": "BLS"
+    },
+    {
+      "id": "CES6500000001",
+      "provider": "BLS"
+    },
+    {
+      "id": "CES0500000003",
+      "provider": "BLS"
+    },
+    {
+      "id": "CES0500000002",
+      "provider": "BLS"
+    },
+    {
+      "id": "LNS11300000",
+      "provider": "BLS"
+    },
+    {
+      "id": "LNS12300000",
+      "provider": "BLS"
+    },
+    {
+      "id": "JTS000000000000000JOL",
+      "provider": "BLS"
+    },
+    {
+      "id": "JTSJOR",
+      "provider": "FRED",
+      "concept_group": "JOLTS total nonfarm job openings rate"
+    },
+    {
+      "id": "JTS000000000000000HIL",
+      "provider": "BLS"
+    },
+    {
+      "id": "JTS000000000000000QUL",
+      "provider": "BLS"
+    },
+    {
+      "id": "JTS000000000000000LDL",
+      "provider": "BLS"
+    },
+    {
+      "id": "CUSR0000SA0",
+      "provider": "BLS",
+      "concept_group": "Headline CPI provider variants",
+      "variant_note": "Related economic concept; provider units, adjustment, definitions and vintage coverage must be checked separately. Not automatically interchangeable."
+    },
+    {
+      "id": "CUSR0000SA0L1E",
+      "provider": "BLS"
+    },
+    {
+      "id": "CUSR0000SAF1",
+      "provider": "BLS"
+    },
+    {
+      "id": "CUSR0000SA0E",
+      "provider": "BLS"
+    },
+    {
+      "id": "CUSR0000SAH1",
+      "provider": "BLS"
+    },
+    {
+      "id": "WPSFD4",
+      "provider": "BLS"
+    },
+    {
+      "id": "EIUIR",
+      "provider": "BLS"
+    },
+    {
+      "id": "EIUIQ",
+      "provider": "BLS"
+    },
+    {
+      "id": "CENSUS_PERMITS_SINGLE",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_PERMITS_MULTI5",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_STARTS_SINGLE",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_STARTS_MULTI5",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_COMPLETIONS",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_COMPLETIONS_SINGLE",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_COMPLETIONS_MULTI5",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_NEW_HOME_SALES",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_CONSTRUCTION",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_RETAIL",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_RETAIL_AUTO",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_RETAIL_NONSTORE",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_BUSINESS_SALES",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_BUSINESS_INVENTORIES",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_DURABLE_ORDERS",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_MANUFACTURING_ORDERS",
+      "provider": "Census"
+    },
+    {
+      "id": "CENSUS_MANUFACTURING_SHIPMENTS",
+      "provider": "Census"
+    },
+    {
+      "id": "ICSA",
+      "provider": "FRED"
+    },
+    {
+      "id": "CCSA",
+      "provider": "FRED"
+    },
+    {
+      "id": "INDPRO",
+      "provider": "FRED"
+    },
+    {
+      "id": "TCU",
+      "provider": "FRED"
+    },
+    {
+      "id": "FEDFUNDS",
+      "provider": "FRED"
+    },
+    {
+      "id": "GS2",
+      "provider": "FRED"
+    },
+    {
+      "id": "GS10",
+      "provider": "FRED"
+    },
+    {
+      "id": "MORTGAGE30US",
+      "provider": "FRED"
+    },
+    {
+      "id": "M2SL",
+      "provider": "FRED"
+    },
+    {
+      "id": "BUSLOANS",
+      "provider": "FRED"
+    },
+    {
+      "id": "BAA10YM",
+      "provider": "FRED",
+      "name": "Baa corporate credit spread over 10-year Treasury (FRED; catalog only)",
+      "category": "Monetary and financial conditions",
+      "definition": "Monthly source-published spread between seasoned Baa corporate yields and the ten-year Treasury yield. Published by the St. Louis Fed using licensed Moody's data; not calculated by this app. Retrieval is deferred pending documented reuse permission.",
+      "units": "Percent (source label; spread interpreted in percentage points)",
+      "frequency": "Monthly",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "source_id": "BAA10YM",
+      "source_agency": "Federal Reserve Bank of St. Louis; licensed Moody's component data",
+      "methodology_url": "https://fred.stlouisfed.org/series/BAA10YM",
+      "aliases": [
+        "credit spread",
+        "Baa",
+        "source-published spread"
+      ],
+      "support_note": "Catalog only - source reuse permission unresolved; retrieval disabled"
+    },
+    {
+      "id": "GFDEBTN",
+      "provider": "FRED"
+    },
+    {
+      "id": "MTSDS133FMS",
+      "provider": "FRED"
+    },
+    {
+      "id": "BOPGSTB",
+      "provider": "FRED"
+    },
+    {
+      "id": "TWEXBGSMTH",
+      "provider": "FRED"
+    },
+    {
+      "id": "USSTHPI",
+      "provider": "FRED"
+    },
+    {
+      "id": "PCEDGC96",
+      "provider": "FRED"
+    },
+    {
+      "id": "PCENDC96",
+      "provider": "FRED"
+    },
+    {
+      "id": "BOGZ1FL192090005Q",
+      "provider": "FRED"
+    },
+    {
+      "id": "BOGZ1FL192000005Q",
+      "provider": "FRED"
+    },
+    {
+      "id": "BOGZ1FL194090005Q",
+      "provider": "FRED"
+    },
+    {
+      "id": "BOGZ1FL193064105Q",
+      "provider": "FRED"
+    },
+    {
+      "id": "BOGZ1FL155035013Q",
+      "provider": "FRED"
+    },
+    {
+      "id": "BOGZ1FL194190005Q",
+      "provider": "FRED"
+    },
+    {
+      "id": "HMLBSHNO",
+      "provider": "FRED"
+    },
+    {
+      "id": "MDSP",
+      "provider": "FRED"
+    },
+    {
+      "id": "CDSP",
+      "provider": "FRED"
+    },
+    {
+      "id": "TERMCBCCINTNS",
+      "provider": "FRED"
+    },
+    {
+      "id": "DRCCLACBS",
+      "provider": "FRED"
+    },
+    {
+      "id": "DRSFRMACBS",
+      "provider": "FRED"
+    },
+    {
+      "id": "LNS13327709",
+      "provider": "BLS"
+    },
+    {
+      "id": "CES0500000013",
+      "provider": "BLS"
+    },
+    {
+      "id": "NONREVSL",
+      "provider": "FRED"
+    },
+    {
+      "id": "MVLOASM",
+      "provider": "FRED"
+    },
+    {
+      "id": "SLOASM",
+      "provider": "FRED"
+    },
+    {
+      "id": "CXUINCBEFTXLB0101M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual before-tax income",
+      "group_label": "all consumer units",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCBEFTXLB0102M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual before-tax income",
+      "group_label": "lowest 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCBEFTXLB0103M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual before-tax income",
+      "group_label": "second 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCBEFTXLB0104M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual before-tax income",
+      "group_label": "third 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCBEFTXLB0105M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual before-tax income",
+      "group_label": "fourth 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCBEFTXLB0106M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual before-tax income",
+      "group_label": "highest 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCAFTTXLB0101M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual after-tax income",
+      "group_label": "all consumer units",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCAFTTXLB0102M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual after-tax income",
+      "group_label": "lowest 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCAFTTXLB0103M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual after-tax income",
+      "group_label": "second 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCAFTTXLB0104M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual after-tax income",
+      "group_label": "third 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCAFTTXLB0105M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual after-tax income",
+      "group_label": "fourth 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUINCAFTTXLB0106M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual after-tax income",
+      "group_label": "highest 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUTOTALEXPLB0101M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual total expenditure",
+      "group_label": "all consumer units",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUTOTALEXPLB0102M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual total expenditure",
+      "group_label": "lowest 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUTOTALEXPLB0103M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual total expenditure",
+      "group_label": "second 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUTOTALEXPLB0104M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual total expenditure",
+      "group_label": "third 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUTOTALEXPLB0105M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual total expenditure",
+      "group_label": "fourth 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "CXUTOTALEXPLB0106M",
+      "provider": "FRED",
+      "concept_group": "CE mean annual total expenditure",
+      "group_label": "highest 20%",
+      "group_scheme": "annual before-tax income quintile of complete income reporters",
+      "population": "BLS Consumer Expenditure consumer units",
+      "group_reference": "consumer unit; annual source-published income thresholds"
+    },
+    {
+      "id": "UNRATENSA",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "all persons",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNU01300000",
+      "provider": "FRED",
+      "concept_group": "CPS labor force participation rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "all persons",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNU04000003",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "White",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNU01300003",
+      "provider": "FRED",
+      "concept_group": "CPS labor force participation rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "White",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNU04000006",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "Black",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNU01300006",
+      "provider": "FRED",
+      "concept_group": "CPS labor force participation rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "Black",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNU04032183",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "Asian",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNU01332183",
+      "provider": "FRED",
+      "concept_group": "CPS labor force participation rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "Asian",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNU04000009",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "Hispanic",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNU01300009",
+      "provider": "FRED",
+      "concept_group": "CPS labor force participation rate",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS race or Hispanic ethnicity",
+      "group_label": "Hispanic",
+      "group_reference": "CPS individuals; Hispanic ethnicity can overlap race"
+    },
+    {
+      "id": "LNS14000012",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate SA",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS age group",
+      "group_label": "ages 16-19",
+      "group_reference": "CPS individual age in years"
+    },
+    {
+      "id": "LNS14000036",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate SA",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS age group",
+      "group_label": "ages 20-24",
+      "group_reference": "CPS individual age in years"
+    },
+    {
+      "id": "LNS14000048",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate SA",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS age group",
+      "group_label": "ages 25 and older",
+      "group_reference": "CPS individual age in years"
+    },
+    {
+      "id": "LNS14000089",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate SA",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS age group",
+      "group_label": "ages 25-34",
+      "group_reference": "CPS individual age in years"
+    },
+    {
+      "id": "LNS14000091",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate SA",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS age group",
+      "group_label": "ages 35-44",
+      "group_reference": "CPS individual age in years"
+    },
+    {
+      "id": "LNS14000093",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate SA",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS age group",
+      "group_label": "ages 45-54",
+      "group_reference": "CPS individual age in years"
+    },
+    {
+      "id": "LNS14024230",
+      "provider": "FRED",
+      "concept_group": "CPS unemployment rate SA",
+      "population": "civilian noninstitutional population age 16 and older",
+      "group_scheme": "CPS age group",
+      "group_label": "ages 55 and older",
+      "group_reference": "CPS individual age in years"
+    },
+    {
+      "id": "LEU0252911200Q",
+      "provider": "FRED",
+      "concept_group": "CPS full-time weekly nominal earnings percentile",
+      "population": "full-time wage and salary workers age 16 and older",
+      "group_scheme": "usual weekly earnings percentile cutoff",
+      "group_label": "10th percentile",
+      "group_reference": "CPS individual workers; rank recalculated each quarter"
+    },
+    {
+      "id": "LEU0252911300Q",
+      "provider": "FRED",
+      "concept_group": "CPS full-time weekly nominal earnings percentile",
+      "population": "full-time wage and salary workers age 16 and older",
+      "group_scheme": "usual weekly earnings percentile cutoff",
+      "group_label": "25th percentile",
+      "group_reference": "CPS individual workers; rank recalculated each quarter"
+    },
+    {
+      "id": "LEU0252881500Q",
+      "provider": "FRED",
+      "concept_group": "CPS full-time weekly nominal earnings percentile",
+      "population": "full-time wage and salary workers age 16 and older",
+      "group_scheme": "usual weekly earnings percentile cutoff",
+      "group_label": "50th percentile",
+      "group_reference": "CPS individual workers; rank recalculated each quarter"
+    },
+    {
+      "id": "LEU0252911400Q",
+      "provider": "FRED",
+      "concept_group": "CPS full-time weekly nominal earnings percentile",
+      "population": "full-time wage and salary workers age 16 and older",
+      "group_scheme": "usual weekly earnings percentile cutoff",
+      "group_label": "75th percentile",
+      "group_reference": "CPS individual workers; rank recalculated each quarter"
+    },
+    {
+      "id": "LEU0252911500Q",
+      "provider": "FRED",
+      "concept_group": "CPS full-time weekly nominal earnings percentile",
+      "population": "full-time wage and salary workers age 16 and older",
+      "group_scheme": "usual weekly earnings percentile cutoff",
+      "group_label": "90th percentile",
+      "group_reference": "CPS individual workers; rank recalculated each quarter"
+    },
+    {
+      "id": "WFRBLB50107",
+      "provider": "FRED",
+      "concept_group": "DFA household net worth",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "bottom 50%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN40080",
+      "provider": "FRED",
+      "concept_group": "DFA household net worth",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "50th-90th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN09053",
+      "provider": "FRED",
+      "concept_group": "DFA household net worth",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "90th-99th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLT01026",
+      "provider": "FRED",
+      "concept_group": "DFA household net worth",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "top 1%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLB50081",
+      "provider": "FRED",
+      "concept_group": "DFA household total assets",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "bottom 50%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN40054",
+      "provider": "FRED",
+      "concept_group": "DFA household total assets",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "50th-90th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN09027",
+      "provider": "FRED",
+      "concept_group": "DFA household total assets",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "90th-99th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLT01000",
+      "provider": "FRED",
+      "concept_group": "DFA household total assets",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "top 1%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLB50100",
+      "provider": "FRED",
+      "concept_group": "DFA household total liabilities",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "bottom 50%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN40073",
+      "provider": "FRED",
+      "concept_group": "DFA household total liabilities",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "50th-90th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN09046",
+      "provider": "FRED",
+      "concept_group": "DFA household total liabilities",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "90th-99th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLT01019",
+      "provider": "FRED",
+      "concept_group": "DFA household total liabilities",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "top 1%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLB50083",
+      "provider": "FRED",
+      "concept_group": "DFA household real estate",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "bottom 50%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN40056",
+      "provider": "FRED",
+      "concept_group": "DFA household real estate",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "50th-90th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN09029",
+      "provider": "FRED",
+      "concept_group": "DFA household real estate",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "90th-99th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLT01002",
+      "provider": "FRED",
+      "concept_group": "DFA household real estate",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "top 1%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLB50095",
+      "provider": "FRED",
+      "concept_group": "DFA household corporate equities and mutual funds",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "bottom 50%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN40068",
+      "provider": "FRED",
+      "concept_group": "DFA household corporate equities and mutual funds",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "50th-90th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLN09041",
+      "provider": "FRED",
+      "concept_group": "DFA household corporate equities and mutual funds",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "90th-99th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLT01014",
+      "provider": "FRED",
+      "concept_group": "DFA household corporate equities and mutual funds",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "top 1%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLDEB50",
+      "provider": "FRED",
+      "concept_group": "DFA household deposits",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "bottom 50%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLDEN40",
+      "provider": "FRED",
+      "concept_group": "DFA household deposits",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "50th-90th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLDEN09",
+      "provider": "FRED",
+      "concept_group": "DFA household deposits",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "90th-99th",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "WFRBLTOP1DE",
+      "provider": "FRED",
+      "concept_group": "DFA household deposits",
+      "population": "Federal Reserve DFA households",
+      "group_scheme": "DFA wealth percentile",
+      "group_label": "top 1%",
+      "group_reference": "households ranked by modeled wealth; groups are disjoint"
+    },
+    {
+      "id": "PCEPI",
+      "provider": "FRED",
+      "concept_group": "PCE price index",
+      "variant_note": "BEA price concept also has a direct BEA mapping; this FRED route supports selected ALFRED vintages and reviewed year-over-year transformation."
+    },
+    {
+      "id": "PCEPILFE",
+      "provider": "FRED",
+      "concept_group": "core PCE price index",
+      "variant_note": "BEA price concept also has a direct BEA mapping; this FRED route supports selected ALFRED vintages and reviewed year-over-year transformation."
+    },
+    {
+      "id": "TERMCBCCALLNS",
+      "provider": "FRED",
+      "concept_group": "commercial bank credit card rate, all accounts"
+    },
+    {
+      "id": "NYFED_HHDC_MORTGAGE_BALANCE",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_debt_balance"
+    },
+    {
+      "id": "NYFED_HHDC_HELOC_BALANCE",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_debt_balance"
+    },
+    {
+      "id": "NYFED_HHDC_AUTO_BALANCE",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_debt_balance"
+    },
+    {
+      "id": "NYFED_HHDC_CARD_BALANCE",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_debt_balance"
+    },
+    {
+      "id": "NYFED_HHDC_STUDENT_BALANCE",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_debt_balance"
+    },
+    {
+      "id": "NYFED_HHDC_OTHER_BALANCE",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_debt_balance"
+    },
+    {
+      "id": "NYFED_HHDC_TOTAL_BALANCE",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_debt_balance"
+    },
+    {
+      "id": "NYFED_HHDC_MORTGAGE_DELINQUENT90",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_90plus_delinquency"
+    },
+    {
+      "id": "NYFED_HHDC_HELOC_DELINQUENT90",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_90plus_delinquency"
+    },
+    {
+      "id": "NYFED_HHDC_AUTO_DELINQUENT90",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_90plus_delinquency"
+    },
+    {
+      "id": "NYFED_HHDC_CARD_DELINQUENT90",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_90plus_delinquency"
+    },
+    {
+      "id": "NYFED_HHDC_STUDENT_DELINQUENT90",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_90plus_delinquency"
+    },
+    {
+      "id": "NYFED_HHDC_OTHER_DELINQUENT90",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_90plus_delinquency"
+    },
+    {
+      "id": "NYFED_HHDC_TOTAL_DELINQUENT90",
+      "provider": "NY Fed",
+      "concept_group": "nyfed_90plus_delinquency"
+    },
+    {
+      "id": "OPHNFB",
+      "provider": "FRED",
+      "concept_group": "OPHNFB"
+    },
+    {
+      "id": "ULCNFB",
+      "provider": "FRED",
+      "concept_group": "ULCNFB"
+    },
+    {
+      "id": "ECIALLCIV",
+      "provider": "FRED",
+      "concept_group": "ECIALLCIV"
+    },
+    {
+      "id": "BABATOTALSAUS",
+      "provider": "FRED",
+      "concept_group": "BABATOTALSAUS"
+    },
+    {
+      "id": "ECOMPCTSA",
+      "provider": "FRED",
+      "concept_group": "ECOMPCTSA"
+    },
+    {
+      "id": "WHLSLRIMSA",
+      "provider": "FRED",
+      "concept_group": "WHLSLRIMSA"
+    },
+    {
+      "id": "WHLSLRSMSA",
+      "provider": "FRED",
+      "concept_group": "WHLSLRSMSA"
+    },
+    {
+      "id": "IEABC",
+      "provider": "FRED",
+      "concept_group": "IEABC"
+    },
+    {
+      "id": "BEA_PCE_PRICE_QUARTERLY",
+      "provider": "BEA",
+      "name": "PCE price index, quarterly or annual (direct BEA)",
+      "category": "Inflation",
+      "definition": "PCE price index, quarterly or annual (direct BEA). Chain-type price index with 2017 equal to 100."
+    },
+    {
+      "id": "BEA_CORE_PCE_PRICE_QUARTERLY",
+      "provider": "BEA",
+      "name": "Core PCE price index, quarterly or annual (direct BEA)",
+      "category": "Inflation",
+      "definition": "Core PCE price index, quarterly or annual (direct BEA). Chain-type price index with 2017 equal to 100."
+    },
+    {
+      "id": "BEA_PCE_INFLATION",
+      "provider": "BEA",
+      "name": "PCE inflation (BEA published annualized rate)",
+      "category": "Inflation",
+      "definition": "PCE inflation (BEA published annualized rate). Source-published percent change from the preceding period; quarterly rates are compounded annual rates."
+    },
+    {
+      "id": "BEA_CORE_PCE_INFLATION",
+      "provider": "BEA",
+      "name": "Core PCE inflation (BEA published annualized rate)",
+      "category": "Inflation",
+      "definition": "Core PCE inflation (BEA published annualized rate). Source-published percent change from the preceding period; quarterly rates are compounded annual rates."
+    },
+    {
+      "id": "BEA_GDP_PRICE_GROWTH",
+      "provider": "BEA",
+      "name": "GDP price index growth (BEA published annualized rate)",
+      "category": "Inflation",
+      "definition": "GDP price index growth (BEA published annualized rate). Source-published percent change from the preceding period; quarterly rates are compounded annual rates."
+    }
+  ]
+}

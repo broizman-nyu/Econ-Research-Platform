@@ -1,0 +1,30 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+.secrets/
+
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Local Data Cache & Snapshots (retain tracked baseline samples)
+data/*
+!data/samples/
+!data/samples/*.json
+!data/**/.gitkeep
+
+# Local Generated Exports
+exports/*
+!exports/.gitkeep

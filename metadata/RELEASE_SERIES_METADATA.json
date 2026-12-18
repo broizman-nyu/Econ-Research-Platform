@@ -1,0 +1,90 @@
+{
+  "OPHNFB": {
+    "id": "OPHNFB",
+    "title": "Nonfarm Business Sector: Labor Productivity (Output per Hour) for All Workers",
+    "frequency": "Quarterly",
+    "frequency_short": "Q",
+    "units": "Index 2017=100",
+    "seasonal_adjustment": "Seasonally Adjusted",
+    "seasonal_adjustment_short": "SA",
+    "observation_start": "1947-01-01",
+    "observation_end": "2026-07-01"
+  },
+  "ULCNFB": {
+    "id": "ULCNFB",
+    "title": "Nonfarm Business Sector: Unit Labor Costs for All Workers",
+    "frequency": "Quarterly",
+    "frequency_short": "Q",
+    "units": "Index 2017=100",
+    "seasonal_adjustment": "Seasonally Adjusted",
+    "seasonal_adjustment_short": "SA",
+    "observation_start": "1947-01-01",
+    "observation_end": "2026-07-01"
+  },
+  "ECIALLCIV": {
+    "id": "ECIALLCIV",
+    "title": "Employment Cost Index: Total compensation: All Civilian",
+    "frequency": "Quarterly",
+    "frequency_short": "Q",
+    "units": "Index Dec 2005=100",
+    "seasonal_adjustment": "Seasonally Adjusted",
+    "seasonal_adjustment_short": "SA",
+    "observation_start": "2001-01-01",
+    "observation_end": "2026-07-01"
+  },
+  "BABATOTALSAUS": {
+    "id": "BABATOTALSAUS",
+    "title": "Business Applications: Total for All NAICS in the United States",
+    "frequency": "Monthly",
+    "frequency_short": "M",
+    "units": "Number",
+    "seasonal_adjustment": "Seasonally Adjusted",
+    "seasonal_adjustment_short": "SA",
+    "observation_start": "2004-07-01",
+    "observation_end": "2026-10-01"
+  },
+  "ECOMPCTSA": {
+    "id": "ECOMPCTSA",
+    "title": "E-Commerce Retail Sales as a Percent of Total Sales",
+    "frequency": "Quarterly",
+    "frequency_short": "Q",
+    "units": "Percent",
+    "seasonal_adjustment": "Seasonally Adjusted",
+    "seasonal_adjustment_short": "SA",
+    "observation_start": "1999-10-01",
+    "observation_end": "2026-04-01"
+  },
+  "WHLSLRIMSA": {
+    "id": "WHLSLRIMSA",
+    "title": "Merchant Wholesalers Inventories",
+    "frequency": "Monthly, End of Period",
+    "frequency_short": "M",
+    "units": "Millions of Dollars",
+    "seasonal_adjustment": "Seasonally Adjusted",
+    "seasonal_adjustment_short": "SA",
+    "observation_start": "1992-01-01",
+    "observation_end": "2026-09-01"
+  },
+  "WHLSLRSMSA": {
+    "id": "WHLSLRSMSA",
+    "title": "Merchant Wholesalers Sales",
+    "frequency": "Monthly",
+    "frequency_short": "M",
+    "units": "Millions of Dollars",
+    "seasonal_adjustment": "Seasonally Adjusted",
+    "seasonal_adjustment_short": "SA",
+    "observation_start": "1992-01-01",
+    "observation_end": "2026-09-01"
+  },
+  "IEABC": {
+    "id": "IEABC",
+    "title": "Balance on current account",
+    "frequency": "Quarterly",
+    "frequency_short": "Q",
+    "units": "Millions of Dollars",
+    "seasonal_adjustment": "Seasonally Adjusted",
+    "seasonal_adjustment_short": "SA",
+    "observation_start": "1999-01-01",
+    "observation_end": "2026-04-01"
+  }
+}

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Pair Econometrics | U.S. Macroeconomic Research Platform</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/presentation.js"></script>
+  <script defer src="/saved-pair.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">US</span>
+      <span class="brand-text">
+        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
+        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+      </span>
+    </a>
+    <nav class="top-links" aria-label="Analyst workspaces">
+      <a href="/">Indicator Workbench</a>
+      <a href="/frequency.html">Multi-Frequency Lab</a>
+      <a href="/saved-pair.html" aria-current="page">Pair Econometrics</a>
+      <a href="/revisions.html">Vintage Revisions</a>
+      <a href="/release-data.html">Release Monitor</a>
+      <a href="/calendar.html">Release Calendar</a>
+    </nav>
+  </header>
+
+  <main class="workspace-page pair-page">
+    <section class="page-hero">
+      <div class="eyebrow">Bivariate Alignment, Scatter &amp; NBER Cycle Context</div>
+      <h1>Two-Series Pair Econometrics</h1>
+      <p>
+        Audit exact-date bivariate relationships across two verified U.S. snapshots: inspect Pearson correlation,
+        descriptive OLS slope/fit, exact-date scatterplots, common-base indexing (Base = 100), derived quarterly
+        aggregation, and NBER historical recession shading without mutating underlying releases.
+      </p>
+    </section>
+
+    <div class="pair-selectors">
+      <fieldset>
+        <legend>Horizontal / First Series (X)</legend>
+        <label for="seriesA">Indicator</label>
+        <select id="seriesA"></select>
+        <label for="runA">Snapshot</label>
+        <select id="runA"></select>
+        <label for="vintageA">Vintage / Snapshot Date</label>
+        <select id="vintageA"></select>
+        <label for="unitA">Display scale</label>
+        <select id="unitA"></select>
+        <p id="unitHintA" class="hint"></p>
+        <label for="methodA">Monthly-to-quarterly rule</label>
+        <select id="methodA"></select>
+      </fieldset>
+
+      <fieldset>
+        <legend>Vertical / Second Series (Y)</legend>
+        <label for="seriesB">Indicator</label>
+        <select id="seriesB"></select>
+        <label for="runB">Snapshot</label>
+        <select id="runB"></select>
+        <label for="vintageB">Vintage / Snapshot Date</label>
+        <select id="vintageB"></select>
+        <label for="unitB">Display scale</label>
+        <select id="unitB"></select>
+        <p id="unitHintB" class="hint"></p>
+        <label for="methodB">Monthly-to-quarterly rule</label>
+        <select id="methodB"></select>
+      </fieldset>
+    </div>
+
+    <div class="pair-dates">
+      <div>
+        <label for="from">Start date (up to 10-yr window)</label>
+        <input id="from" type="date">
+      </div>
+      <div>
+        <label for="to">End date</label>
+        <input id="to" type="date">
+      </div>
+      <div>
+        <label for="baseDate">Rebase date (= 100, optional)</label>
+        <input id="baseDate" type="date">
+      </div>
+      <button id="compare" type="button">Run Pair Analysis</button>
+    </div>
+
+    <label class="recession-control">
+      <input id="showRecessions" type="checkbox" checked>
+      Overlay NBER U.S. Business Cycle Recession Shading
+    </label>
+
+    <p id="status" role="status"></p>
+    <p id="error" role="alert" hidden></p>
+
+    <section id="result" hidden>
+      <section class="card">
+        <div class="eyebrow">Axis &amp; Alignment Discipline</div>
+        <h2 class="mt-4">Aligned Time-Series Panels</h2>
+        <p id="mode"></p>
+        <p id="note" class="hint"></p>
+        <div id="provenance" class="pair-provenance"></div>
+      </section>
+
+      <section id="recessionInfo" class="recession-info" hidden>
+        <strong>NBER Business Cycle Dating Context</strong>
+        <p id="recessionMeaning"></p>
+        <p id="recessionSource" class="hint"></p>
+        <details>
+          <summary>Chronology methodology &amp; assumptions</summary>
+          <p id="recessionMeaningDetail"></p>
+          <ul id="recessionAssumptions"></ul>
+          <p id="recessionBoundaries" class="hint"></p>
+        </details>
+      </section>
+
+      <div id="charts" class="pair-charts"></div>
+
+      <section id="scatter" class="pair-scatter">
+        <div class="eyebrow">Exact-Date Bivariate Cross-Section</div>
+        <h2>Scatterplot &amp; Descriptive Sample Statistics</h2>
+        <p id="scatterSummary" class="text-teal-strong"></p>
+        <p id="scatterAxes" class="hint"></p>
+
+        <div id="scatterStatsGrid" class="kpi-grid" hidden>
+          <div class="kpi-card">
+            <div class="kpi-label">Paired Observations (N)</div>
+            <div class="kpi-value" id="statPairN">—</div>
+            <div class="kpi-sub" id="statExcluded">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pearson Correlation (r)</div>
+            <div class="kpi-value" id="statPearsonR">—</div>
+            <div class="kpi-sub">Sample linear co-movement</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Descriptive OLS Slope (β₁)</div>
+            <div class="kpi-value" id="statOlsSlope">—</div>
+            <div class="kpi-sub" id="statOlsIntercept">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Goodness of Fit (R²)</div>
+            <div class="kpi-value" id="statOlsR2">—</div>
+            <div class="kpi-sub" id="statResidSd">—</div>
+          </div>
+        </div>
+
+        <p id="scatterMessage" class="hint"></p>
+        <div id="scatterChart"></div>
+        <details>
+          <summary>Excluded / unmatched dates breakdown</summary>
+          <ul id="scatterExclusions"></ul>
+        </details>
+      </section>
+
+      <section id="rebasing" class="pair-rebasing">
+        <div class="eyebrow">Relative Path Normalization</div>
+        <h2>Common-Base Indexing (Base Period = 100)</h2>
+        <p id="rebaseStatus" role="status"></p>
+        <div id="rebaseResult" hidden>
+          <p id="rebaseSummary" class="hint"></p>
+          <div id="rebaseChart"></div>
+          <div class="max-w-260">
+            <label for="rebaseObservation">Audit indexed date</label>
+            <select id="rebaseObservation"></select>
+          </div>
+          <details>
+            <summary>Exact indexing arithmetic</summary>
+            <div id="rebaseMath" class="equation"></div>
+          </details>
+          <details>
+            <summary>Interpretation &amp; assumptions</summary>
+            <p id="rebaseMeaning"></p>
+            <ul id="rebaseAssumptions"></ul>
+          </details>
+          <div class="table-scroll">
+            <table>
+              <thead><tr id="rebaseHead"></tr></thead>
+              <tbody id="rebaseRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="conversion" class="pair-conversion">
+        <div class="eyebrow">Calendar Quarter Aggregation</div>
+        <h2>Derived Quarterly Comparison</h2>
+        <p id="conversionStatus" role="status"></p>
+        <div id="conversionResult" hidden>
+          <p id="conversionSummary" class="hint"></p>
+          <div id="conversionCharts" class="pair-charts"></div>
+          <div class="max-w-260">
+            <label for="conversionObservation">Audit calendar quarter</label>
+            <select id="conversionObservation"></select>
+          </div>
+          <details>
+            <summary>Quarterly aggregation arithmetic</summary>
+            <div id="conversionMath" class="equation"></div>
+          </details>
+          <details>
+            <summary>Interpretation &amp; limitations</summary>
+            <p id="conversionMeaning"></p>
+            <ul id="conversionAssumptions"></ul>
+          </details>
+          <div class="table-scroll">
+            <table>
+              <thead><tr id="conversionHead"></tr></thead>
+              <tbody id="conversionRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="data-section">
+        <h3>Aligned Native Observation Ledger</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr id="head"></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,2961 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "release_id": "bea-gdp-2026-q2-advance",
+      "name": "Gross Domestic Product, advance estimate",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/2026/gdp-advance-estimate-2nd-quarter-2026",
+      "calendar_url": "https://www.bea.gov/news/2026/gdp-advance-estimate-2nd-quarter-2026",
+      "calendar_verified_at": "2026-09-30",
+      "scheduled_publication_time": "2026-07-30T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q2",
+      "publication_status": "published",
+      "headline_series": [
+        "BEA_GDP",
+        "GDPC1"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance estimate.",
+        "Provider availability and app retrieval for this release are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "https://www.bea.gov/news/2026/gdp-advance-estimate-2nd-quarter-2026",
+          "verified_at": "2026-09-30"
+        }
+      ],
+      "last_validation_date": "2026-09-30"
+    },
+    {
+      "release_id": "bea-gdp-2026-q2-second",
+      "name": "Gross Domestic Product, second estimate",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-2nd-quarter-2026",
+      "calendar_url": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-2nd-quarter-2026",
+      "calendar_verified_at": "2026-09-30",
+      "scheduled_publication_time": "2026-08-26T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q2",
+      "publication_status": "published",
+      "headline_series": [
+        "BEA_GDP",
+        "GDPC1"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: second estimate.",
+        "Provider availability and app retrieval for this release are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-2nd-quarter-2026",
+          "verified_at": "2026-09-30"
+        }
+      ],
+      "last_validation_date": "2026-09-30"
+    },
+    {
+      "release_id": "bls-jolts-2026-08",
+      "name": "Job Openings and Labor Turnover Survey",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/news_release/jolts.htm",
+      "calendar_url": "https://www.bls.gov/schedule/news_release/jolts.htm",
+      "calendar_verified_at": "2026-09-27",
+      "scheduled_publication_time": "2026-09-29T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "August 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "JTSJOR",
+        "JTS000000000000000JOL"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Official schedule checked only; provider availability and retrieval are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/B1_CALENDAR_VERIFICATION.md \u2014 official schedule review",
+          "verified_at": "2026-09-27"
+        }
+      ],
+      "last_validation_date": "2026-09-27"
+    },
+    {
+      "release_id": "bea-gdp-2026-q2-third",
+      "name": "Gross Domestic Product, third estimate",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule/full",
+      "calendar_url": "https://www.bea.gov/news/schedule/full",
+      "calendar_verified_at": "2026-09-27",
+      "scheduled_publication_time": "2026-09-30T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "2026 Q2",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BEA_GDP",
+        "GDPC1"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: third estimate.",
+        "Official schedule checked only; provider availability and retrieval are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/B1_CALENDAR_VERIFICATION.md \u2014 official schedule review",
+          "verified_at": "2026-09-27"
+        }
+      ],
+      "last_validation_date": "2026-09-27"
+    },
+    {
+      "release_id": "bea-pio-2026-08",
+      "name": "Personal Income and Outlays",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule/full",
+      "calendar_url": "https://www.bea.gov/news/schedule/full",
+      "calendar_verified_at": "2026-09-27",
+      "scheduled_publication_time": "2026-09-30T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "August 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BEA_PCE_MONTHLY",
+        "BEA_PCE_PRICE",
+        "BEA_CORE_PCE_PRICE"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial monthly release.",
+        "Official schedule checked only; provider availability and retrieval are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/B1_CALENDAR_VERIFICATION.md \u2014 official schedule review",
+          "verified_at": "2026-09-27"
+        }
+      ],
+      "last_validation_date": "2026-09-27"
+    },
+    {
+      "release_id": "bls-empsit-2026-09",
+      "name": "Employment Situation",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "calendar_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "calendar_verified_at": "2026-09-27",
+      "scheduled_publication_time": "2026-10-02T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "September 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "UNRATE",
+        "LNS14000000",
+        "CES0000000001"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Official schedule checked only; provider availability and retrieval are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/B1_CALENDAR_VERIFICATION.md \u2014 official schedule review",
+          "verified_at": "2026-09-27"
+        }
+      ],
+      "last_validation_date": "2026-09-27"
+    },
+    {
+      "release_id": "bls-cpi-2026-09",
+      "name": "Consumer Price Index",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/",
+      "calendar_url": "https://www.bls.gov/schedule/2026/",
+      "calendar_verified_at": "2026-09-27",
+      "scheduled_publication_time": "2026-10-14T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "September 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CPIAUCSL"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Official schedule checked only; provider availability and retrieval are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/B1_CALENDAR_VERIFICATION.md \u2014 official schedule review",
+          "verified_at": "2026-09-27"
+        }
+      ],
+      "last_validation_date": "2026-09-27"
+    },
+    {
+      "release_id": "bea-gdp-2026-q3-advance",
+      "name": "Gross Domestic Product, advance estimate",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule/full",
+      "calendar_url": "https://www.bea.gov/news/schedule/full",
+      "calendar_verified_at": "2026-09-27",
+      "scheduled_publication_time": "2026-10-29T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BEA_GDP",
+        "GDPC1"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance estimate.",
+        "Official schedule checked only; provider availability and retrieval are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/B1_CALENDAR_VERIFICATION.md \u2014 official schedule review",
+          "verified_at": "2026-09-27"
+        }
+      ],
+      "last_validation_date": "2026-09-27"
+    },
+    {
+      "release_id": "bls-empsit-2026-10",
+      "name": "Employment Situation",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "calendar_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "calendar_verified_at": "2026-09-27",
+      "scheduled_publication_time": "2026-11-06T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "UNRATE",
+        "LNS14000000",
+        "CES0000000001"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Official schedule checked only; provider availability and retrieval are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/B1_CALENDAR_VERIFICATION.md \u2014 official schedule review",
+          "verified_at": "2026-09-27"
+        }
+      ],
+      "last_validation_date": "2026-09-27"
+    },
+    {
+      "release_id": "bls-cpi-2026-10",
+      "name": "Consumer Price Index",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/",
+      "calendar_url": "https://www.bls.gov/schedule/2026/",
+      "calendar_verified_at": "2026-09-27",
+      "scheduled_publication_time": "2026-11-10T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CPIAUCSL"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Official schedule checked only; provider availability and retrieval are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/B1_CALENDAR_VERIFICATION.md \u2014 official schedule review",
+          "verified_at": "2026-09-27"
+        }
+      ],
+      "last_validation_date": "2026-09-27"
+    },
+    {
+      "release_id": "bea-gdp-2026-q3-second",
+      "name": "Gross Domestic Product, second estimate",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule/full",
+      "calendar_url": "https://www.bea.gov/news/schedule/full",
+      "calendar_verified_at": "2026-09-27",
+      "scheduled_publication_time": "2026-11-25T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BEA_GDP",
+        "GDPC1"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: second estimate.",
+        "Official schedule checked only; provider availability and retrieval are unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/B1_CALENDAR_VERIFICATION.md \u2014 official schedule review",
+          "verified_at": "2026-09-27"
+        }
+      ],
+      "last_validation_date": "2026-09-27"
+    },
+    {
+      "release_id": "bls-jolts-2026-12-01",
+      "name": "Job Openings and Labor Turnover Survey",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-01T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "JTSJOR",
+        "JTS000000000000000JOL"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-empsit-2026-12-04",
+      "name": "Employment Situation",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-04T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "UNRATE",
+        "LNS14000000",
+        "CES0000000001"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-productivity-2026-12-08",
+      "name": "Productivity and Costs",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-08T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "OPHNFB",
+        "ULCNFB"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: revised.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-cpi-2026-12-10",
+      "name": "Consumer Price Index",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-10T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CPIAUCSL"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-real-earnings-2026-12-10",
+      "name": "Real Earnings",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-10T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CES0500000013"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-ppi-2026-12-15",
+      "name": "Producer Price Index",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-15T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "WPSFD4"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-ecec-2026-12-16",
+      "name": "Employer Costs for Employee Compensation",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-16T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "September 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-trade-prices-2026-12-17",
+      "name": "U.S. Import and Export Price Indexes",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-17T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "EIUIR",
+        "EIUIQ"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-durable-2026-11-25",
+      "name": "Advance Report on Durable Goods",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-25T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "DGORDER",
+        "NEWORDER",
+        "ANXAVS",
+        "CENSUS_DURABLE_ORDERS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-new-homes-2026-11-25",
+      "name": "New Residential Sales",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-25T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_NEW_HOME_SALES"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-construction-2026-12-01",
+      "name": "Construction Spending",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-01T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_CONSTRUCTION"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-m3-2026-12-03",
+      "name": "Full Report - Manufacturers Shipments, Inventories and Orders",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-03T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_MANUFACTURING_ORDERS",
+        "CENSUS_MANUFACTURING_SHIPMENTS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: full report.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-trade-2026-12-08",
+      "name": "U.S. International Trade in Goods and Services",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-08T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BOPGSTB"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-wholesale-2026-12-09",
+      "name": "Monthly Wholesale Trade: Sales and Inventories",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-09T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "WHLSLRIMSA",
+        "WHLSLRSMSA"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-retail-2026-12-16",
+      "name": "Advance Monthly Sales for Retail and Food Services",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-16T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_RETAIL",
+        "CENSUS_RETAIL_AUTO",
+        "CENSUS_RETAIL_NONSTORE"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-inventories-2026-12-16",
+      "name": "Manufacturing and Trade: Inventories and Sales",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-16T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_BUSINESS_SALES",
+        "CENSUS_BUSINESS_INVENTORIES"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-housing-2026-12-17",
+      "name": "New Residential Construction",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-17T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_PERMITS",
+        "CENSUS_STARTS",
+        "CENSUS_COMPLETIONS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-durable-2026-12-23",
+      "name": "Advance Report on Durable Goods",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-23T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "DGORDER",
+        "NEWORDER",
+        "ANXAVS",
+        "CENSUS_DURABLE_ORDERS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-new-homes-2026-12-23",
+      "name": "New Residential Sales",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-23T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_NEW_HOME_SALES"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bea-pio-2026-11-25",
+      "name": "Personal Income and Outlays",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-25T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BEA_PCE_MONTHLY",
+        "BEA_PCE_PRICE",
+        "BEA_CORE_PCE_PRICE"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial monthly release.",
+        "Schedule evidence only; publication and provider availability have not been checked.",
+        "Timezone not stated in the checked schedule; retained as unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bea.gov/news/schedule?output=1",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bea-gdp-2026-12-23",
+      "name": "Gross Domestic Product, third estimate",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-23T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BEA_GDP",
+        "GDPC1"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: third estimate.",
+        "Schedule evidence only; publication and provider availability have not been checked.",
+        "Timezone not stated in the checked schedule; retained as unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bea.gov/news/schedule?output=1",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bea-pio-2026-12-23",
+      "name": "Personal Income and Outlays",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-23T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BEA_PCE_MONTHLY",
+        "BEA_PCE_PRICE",
+        "BEA_CORE_PCE_PRICE"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial monthly release.",
+        "Schedule evidence only; publication and provider availability have not been checked.",
+        "Timezone not stated in the checked schedule; retained as unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bea.gov/news/schedule?output=1",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-jolts-2027-01-05",
+      "name": "Job Openings and Labor Turnover Survey",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-05T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "JTSJOR",
+        "JTS000000000000000JOL"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-empsit-2027-01-08",
+      "name": "Employment Situation",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-08T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "UNRATE",
+        "LNS14000000",
+        "CES0000000001"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-cpi-2027-01-13",
+      "name": "Consumer Price Index",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-13T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CPIAUCSL"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-real-earnings-2027-01-13",
+      "name": "Real Earnings",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-13T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CES0500000013"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-ppi-2027-01-14",
+      "name": "Producer Price Index",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-14T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "WPSFD4"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-trade-prices-2027-01-15",
+      "name": "U.S. Import and Export Price Indexes",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-15T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "EIUIR",
+        "EIUIQ"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-weekly-earnings-2027-01-20",
+      "name": "Usual Weekly Earnings of Wage and Salary Workers",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-20T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q4",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "LEU0252881500Q"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-occupational-requirements-2027-01-22",
+      "name": "Occupational Requirements in the United States",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-22T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: annual release.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-state-employment-2027-01-26",
+      "name": "State Employment and Unemployment",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-26T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-business-employment-2027-01-27",
+      "name": "Business Employment Dynamics",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-27T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q2",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-eci-2027-01-29",
+      "name": "Employment Cost Index",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-29T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q4",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "ECIALLCIV"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2027/01_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-construction-2027-01-04",
+      "name": "Construction Spending",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-04T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_CONSTRUCTION"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-trade-2027-01-07",
+      "name": "U.S. International Trade in Goods and Services",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-07T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BOPGSTB"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-m3-2027-01-07",
+      "name": "Full Report - Manufacturers Shipments, Inventories and Orders",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-07T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_MANUFACTURING_ORDERS",
+        "CENSUS_MANUFACTURING_SHIPMENTS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: full report.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-wholesale-2027-01-08",
+      "name": "Monthly Wholesale Trade: Sales and Inventories",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-08T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "WHLSLRIMSA",
+        "WHLSLRSMSA"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-business-formation-2027-01-13",
+      "name": "Business Formation Statistics",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-13T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BABATOTALSAUS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-retail-2027-01-15",
+      "name": "Advance Monthly Sales for Retail and Food Services",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-15T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_RETAIL",
+        "CENSUS_RETAIL_AUTO",
+        "CENSUS_RETAIL_NONSTORE"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-inventories-2027-01-15",
+      "name": "Manufacturing and Trade: Inventories and Sales",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-15T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_BUSINESS_SALES",
+        "CENSUS_BUSINESS_INVENTORIES"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-housing-2027-01-20",
+      "name": "New Residential Construction",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-20T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_PERMITS",
+        "CENSUS_STARTS",
+        "CENSUS_COMPLETIONS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-durable-2027-01-27",
+      "name": "Advance Report on Durable Goods",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-27T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "DGORDER",
+        "NEWORDER",
+        "ANXAVS",
+        "CENSUS_DURABLE_ORDERS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-advance-indicators-2027-01-27",
+      "name": "Advance Economic Indicators Report",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-27T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-new-homes-2027-01-27",
+      "name": "New Residential Sales",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-27T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_NEW_HOME_SALES"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-steel-imports-2027-01-27",
+      "name": "Preliminary U.S. Imports for Consumption of Steel Products",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-27T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: preliminary.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bea-gdp-2027-01-28",
+      "name": "Gross Domestic Product, advance estimate",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule/next-year",
+      "calendar_url": "https://www.bea.gov/news/schedule/next-year",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-28T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "2026 Q4 and year 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BEA_GDP",
+        "GDPC1"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance estimate.",
+        "Schedule evidence only; publication and provider availability have not been checked.",
+        "Timezone not stated in the checked schedule; retained as unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bea.gov/news/schedule/next-year",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bea-pio-2027-01-28",
+      "name": "Personal Income and Outlays",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule/next-year",
+      "calendar_url": "https://www.bea.gov/news/schedule/next-year",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2027-01-28T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "December 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BEA_PCE_MONTHLY",
+        "BEA_PCE_PRICE",
+        "BEA_CORE_PCE_PRICE"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial monthly release.",
+        "Schedule evidence only; publication and provider availability have not been checked.",
+        "Timezone not stated in the checked schedule; retained as unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bea.gov/news/schedule/next-year",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-ppi-2026-11-13",
+      "name": "Producer Price Index",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/news.release/ppi.nr0.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/11_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-13T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "published",
+      "headline_series": [
+        "WPSFD4"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Publication date checked against official release; actual publication timestamp and provider availability remain unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/11_sched.htm",
+          "verified_at": "2026-11-18"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/news.release/ppi.nr0.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-trade-prices-2026-11-17",
+      "name": "U.S. Import and Export Price Indexes",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/news.release/ximpim.nr0.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/11_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-17T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "published",
+      "headline_series": [
+        "EIUIR",
+        "EIUIQ"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Publication date checked against official release; actual publication timestamp and provider availability remain unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/11_sched.htm",
+          "verified_at": "2026-11-18"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/news.release/ximpim.nr0.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-workplace-injuries-2026-11-18",
+      "name": "Employer-Reported Workplace Injuries and Illnesses",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/news.release/osh.nr0.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/11_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-18T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2025",
+      "publication_status": "published",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: annual release.",
+        "Publication date checked against official release; actual publication timestamp and provider availability remain unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/11_sched.htm",
+          "verified_at": "2026-11-18"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/news.release/osh.nr0.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-business-formation-2026-11-12",
+      "name": "Business Formation Statistics",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/econ/bfs/current/index.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-12T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "published",
+      "headline_series": [
+        "BABATOTALSAUS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Publication date checked against official release; actual publication timestamp and provider availability remain unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/econ/bfs/current/index.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-retail-2026-11-17",
+      "name": "Advance Monthly Sales for Retail and Food Services",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/retail/sales.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-17T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "published",
+      "headline_series": [
+        "CENSUS_RETAIL",
+        "CENSUS_RETAIL_AUTO",
+        "CENSUS_RETAIL_NONSTORE"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Publication date checked against official release; actual publication timestamp and provider availability remain unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/retail/sales.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-inventories-2026-11-17",
+      "name": "Manufacturing and Trade: Inventories and Sales",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/mtis/current/index.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-17T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "September 2026",
+      "publication_status": "published",
+      "headline_series": [
+        "CENSUS_BUSINESS_SALES",
+        "CENSUS_BUSINESS_INVENTORIES"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Publication date checked against official release; actual publication timestamp and provider availability remain unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/mtis/current/index.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-housing-2026-11-18",
+      "name": "New Residential Construction",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/construction/nrc/current/index.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-18T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "published",
+      "headline_series": [
+        "CENSUS_PERMITS",
+        "CENSUS_STARTS",
+        "CENSUS_COMPLETIONS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Publication date checked against official release; actual publication timestamp and provider availability remain unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/construction/nrc/current/index.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-state-employment-2026-11-20",
+      "name": "State Employment and Unemployment",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/11_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/11_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-20T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/11_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-tfp-2026-11-20",
+      "name": "Total Factor Productivity for Major Industries",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/11_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/11_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-20T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2025",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: annual release.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/11_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-county-employment-2026-12-02",
+      "name": "County Employment and Wages",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-02T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q2",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-metro-employment-2026-12-02",
+      "name": "Metropolitan Area Employment and Unemployment",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-02T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-state-employment-2026-12-18",
+      "name": "State Employment and Unemployment",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-18T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-work-experience-2026-12-18",
+      "name": "Work Experience of the Population",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-18T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2025",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: annual release.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bls-metro-employment-2026-12-30",
+      "name": "Metropolitan Area Employment and Unemployment",
+      "agency": "BLS",
+      "official_source_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_url": "https://www.bls.gov/schedule/2026/12_sched.htm",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-30T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bls.gov/schedule/2026/12_sched.htm",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-advance-services-2026-11-19",
+      "name": "Advance Services Report",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-19T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-ecommerce-2026-11-19",
+      "name": "Quarterly Retail E-Commerce Report",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/retail/release_schedule.html",
+      "calendar_url": "https://www.census.gov/retail/release_schedule.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-19T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "ECOMPCTSA"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/retail/release_schedule.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-revised-permits-2026-11-25",
+      "name": "Revised Building Permits",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/construction/soc/schedule.html",
+      "calendar_url": "https://www.census.gov/construction/soc/schedule.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-25T08:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_PERMITS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: revised.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/construction/soc/schedule.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-steel-imports-2026-11-25",
+      "name": "Preliminary U.S. Imports for Consumption of Steel Products",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-25T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: preliminary.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-advance-indicators-2026-11-27",
+      "name": "Advance Economic Indicators Report",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-27T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "October 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-qfr-industry-2026-12-07",
+      "name": "Quarterly Financial Report: Manufacturing, Mining, Wholesale Trade and Selected Service Industries",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-07T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-qfr-retail-2026-12-07",
+      "name": "Quarterly Financial Report: Retail Trade",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-07T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-quarterly-services-2026-12-10",
+      "name": "Quarterly Services Survey",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-10T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-business-formation-2026-12-11",
+      "name": "Business Formation Statistics",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-11T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "BABATOTALSAUS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-steel-imports-2026-12-22",
+      "name": "Preliminary U.S. Imports for Consumption of Steel Products",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-22T10:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: preliminary.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-revised-permits-2026-12-23",
+      "name": "Revised Building Permits",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/construction/soc/schedule.html",
+      "calendar_url": "https://www.census.gov/construction/soc/schedule.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-23T08:00",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "CENSUS_PERMITS"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: revised.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/construction/soc/schedule.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "census-advance-indicators-2026-12-28",
+      "name": "Advance Economic Indicators Report",
+      "agency": "Census",
+      "official_source_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-28T08:30",
+      "actual_publication_time": null,
+      "timezone": "America/New_York",
+      "reference_period": "November 2026",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: advance.",
+        "Schedule evidence only; publication and provider availability have not been checked."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.census.gov/economic-indicators/calendar-listview-2026.html",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bea-multinationals-2026-11-20",
+      "name": "Activities of U.S. Multinational Enterprises",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-11-20T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "2024",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: annual release.",
+        "Schedule evidence only; publication and provider availability have not been checked.",
+        "Timezone not stated in the checked schedule; retained as unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bea.gov/news/schedule?output=1",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bea-county-gdp-income-2026-12-02",
+      "name": "GDP by County and Personal Income by County",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-02T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "2025",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: annual release.",
+        "Schedule evidence only; publication and provider availability have not been checked.",
+        "Timezone not stated in the checked schedule; retained as unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bea.gov/news/schedule?output=1",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bea-state-real-pce-income-2026-12-10",
+      "name": "Real Personal Consumption Expenditures by State and Real Personal Income by State",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-10T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "2025",
+      "publication_status": "scheduled",
+      "headline_series": [],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: annual release.",
+        "Schedule evidence only; publication and provider availability have not been checked.",
+        "Timezone not stated in the checked schedule; retained as unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bea.gov/news/schedule?output=1",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    },
+    {
+      "release_id": "bea-international-accounts-2026-12-18",
+      "name": "U.S. International Transactions and Investment Position",
+      "agency": "BEA",
+      "official_source_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_url": "https://www.bea.gov/news/schedule?output=1",
+      "calendar_verified_at": "2026-11-18",
+      "scheduled_publication_time": "2026-12-18T08:30",
+      "actual_publication_time": null,
+      "timezone": null,
+      "reference_period": "2026 Q3",
+      "publication_status": "scheduled",
+      "headline_series": [
+        "IEABC"
+      ],
+      "components": [],
+      "revision_potential": null,
+      "historical_depth": null,
+      "adjustment_availability": [],
+      "analytical_usefulness": null,
+      "limitations": [
+        "Release stage: initial.",
+        "Schedule evidence only; publication and provider availability have not been checked.",
+        "Timezone not stated in the checked schedule; retained as unknown."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "https://www.bea.gov/news/schedule?output=1",
+          "verified_at": "2026-11-18"
+        }
+      ],
+      "last_validation_date": "2026-11-18"
+    }
+  ]
+}

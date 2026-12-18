@@ -1,0 +1,57 @@
+"""CLI entry point for direct U.S. Bureau of Labor Statistics (BLS) series retrieval."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from econ_research.bls import PROFILES
+from econ_research.fred import ResearchError
+from econ_research.local_app import ResearchApp
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--series-id", required=True, choices=sorted(PROFILES), help="Supported BLS series ID")
+    parser.add_argument("--start", required=True, help="Start date (YYYY-MM-DD)")
+    parser.add_argument("--end", required=True, help="End date (YYYY-MM-DD)")
+    args = parser.parse_args()
+
+    app = ResearchApp()
+    try:
+        result = app.analyze(
+            dict(
+                series_id=args.series_id,
+                start=args.start,
+                end=args.end,
+                mode="fresh",
+                vintage="snapshot",
+                calculation="level",
+            )
+        )
+        print(
+            json.dumps(
+                dict(
+                    status="PASS",
+                    series_id=result["series_id"],
+                    output=result["details"]["output_folder"],
+                    observations=len(result["rows"]),
+                    retrieved_at=result["retrieved_at"],
+                ),
+                indent=2,
+            )
+        )
+        return 0
+    except ResearchError as exc:
+        print(json.dumps(dict(status="FAIL", message=str(exc)), indent=2), file=sys.stderr)
+        return 1
+    finally:
+        app.executor.shutdown(wait=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

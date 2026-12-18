@@ -1,0 +1,103 @@
+"""Reviewed native consumer-related FRED series; source values remain unchanged."""
+from re import escape
+
+_Z1 = 'Z.1 Financial Accounts of the United States'
+_FRB = 'Board of Governors of the Federal Reserve System (US)'
+_MILLIONS = 'Millions of U.S. Dollars'
+_REAL = 'Billions of Chained 2017 Dollars'
+
+# id: title, definition, caveat, dataset, units, frequency, adjustment, earliest reviewed date
+SERIES = {
+    'NONREVSL': ('Nonrevolving Consumer Credit Owned and Securitized',
+        'Outstanding nonrevolving consumer credit owned and securitized, excluding real-estate-secured loans.',
+        'Includes installment credit such as motor-vehicle, student and other loans; not mortgage debt or new lending.',
+        'G.19 Consumer Credit', _MILLIONS, 'Monthly', 'Seasonally Adjusted', '1943-01-01'),
+    'MVLOASM': ('Motor Vehicle Loans Owned and Securitized',
+        'Outstanding owned and securitized consumer motor-vehicle loans in the G.19 memo item.',
+        'Quarter-end values are published on a monthly calendar; intervening months are missing. Excludes boats, motorcycles and recreational vehicles.',
+        'G.19 Consumer Credit', _MILLIONS, 'Monthly', 'Not Seasonally Adjusted', '1943-03-01'),
+    'SLOASM': ('Student Loans Owned and Securitized',
+        'Outstanding federal and private student loans in the G.19 memo item, including accrued interest and defaulted federal loans.',
+        'Quarter-end values are published on a monthly calendar; intervening months are missing. This memo item is not a strict subset of nonrevolving credit.',
+        'G.19 Consumer Credit', _MILLIONS, 'Monthly', 'Not Seasonally Adjusted', '2006-03-01'),
+    'PCEDGC96': ('Real Personal Consumption Expenditures: Durable Goods',
+        'Monthly real personal consumption expenditures on durable goods at an annual rate.',
+        'Chained-dollar components need not sum to total real PCE.', 'Personal Income and Outlays',
+        _REAL, 'Monthly', 'Seasonally Adjusted Annual Rate', '2007-01-01'),
+    'PCENDC96': ('Real Personal Consumption Expenditures: Nondurable Goods',
+        'Monthly real personal consumption expenditures on nondurable goods at an annual rate.',
+        'Chained-dollar components need not sum to total real PCE.', 'Personal Income and Outlays',
+        _REAL, 'Monthly', 'Seasonally Adjusted Annual Rate', '2007-01-01'),
+    'BOGZ1FL192090005Q': ('Households; Net Worth, Level',
+        'Quarter-end household assets less liabilities in the Federal Reserve Financial Accounts.',
+        'An aggregate stock, not median household wealth or a measure of its distribution.', _Z1,
+        _MILLIONS, 'Quarterly, End of Period', 'Not Seasonally Adjusted', '1987-10-01'),
+    'BOGZ1FL192000005Q': ('Households; Total Assets, Level',
+        'Quarter-end total assets of households in the Financial Accounts.',
+        'Includes financial and nonfinancial assets; aggregate valuation changes need not represent saving.', _Z1,
+        _MILLIONS, 'Quarterly, End of Period', 'Not Seasonally Adjusted', '1987-10-01'),
+    'BOGZ1FL194090005Q': ('Households; Total Financial Assets, Level',
+        'Quarter-end total financial assets of households in the Financial Accounts.',
+        'Aggregate household holdings; distribution across households is not shown.', _Z1,
+        _MILLIONS, 'Quarterly, End of Period', 'Not Seasonally Adjusted', '1987-10-01'),
+    'BOGZ1FL193064105Q': ('Households; Corporate Equities and Mutual Fund Shares; Asset, Level',
+        'Quarter-end household corporate equities and mutual fund share assets.',
+        'Includes mutual fund shares; it is broader than directly held public equities.', _Z1,
+        _MILLIONS, 'Quarterly, End of Period', 'Not Seasonally Adjusted', '1987-10-01'),
+    'BOGZ1FL155035013Q': ('Households; Owner-Occupied Real Estate at Market Value, Level',
+        'Quarter-end market value of household owner-occupied real estate.',
+        'Gross property value, not owners\' equity or a house-price index.', _Z1,
+        _MILLIONS, 'Quarterly, End of Period', 'Not Seasonally Adjusted', '1987-10-01'),
+    'BOGZ1FL194190005Q': ('Households; Total Liabilities, Level',
+        'Quarter-end total household liabilities in the Financial Accounts.',
+        'Aggregate debt stock, not required payments or debt service.', _Z1,
+        _MILLIONS, 'Quarterly, End of Period', 'Not Seasonally Adjusted', '1987-10-01'),
+    'HMLBSHNO': ('Households and Nonprofit Organizations; One-to-Four-Family Residential Mortgages; Liability, Level',
+        'Quarter-end one-to-four-family residential mortgage liabilities of households and nonprofits.',
+        'Includes nonprofit organizations and is not all mortgage debt or household-only mortgages.', _Z1,
+        _MILLIONS, 'Quarterly, End of Period', 'Not Seasonally Adjusted', '1987-10-01'),
+    'MDSP': ('Mortgage Debt Service Payments as a Percent of Disposable Personal Income',
+        'Required quarterly mortgage payments divided by quarterly disposable personal income.',
+        'Source-published component of TDSP; current credit-bureau method begins in 2005.',
+        'Household Debt Service Ratios', 'Percent', 'Quarterly', 'Seasonally Adjusted', '2005-01-01'),
+    'CDSP': ('Consumer Debt Service Payments as a Percent of Disposable Personal Income',
+        'Scheduled quarterly consumer debt payments divided by quarterly disposable personal income.',
+        'Source-published component of TDSP; current credit-bureau method begins in 2005.',
+        'Household Debt Service Ratios', 'Percent', 'Quarterly', 'Seasonally Adjusted', '2005-01-01'),
+    'TERMCBCCINTNS': ('Commercial Bank Interest Rate on Credit Card Plans, Accounts Assessed Interest',
+        'Surveyed rate on commercial-bank credit-card accounts assessed interest.',
+        'Observed only in survey months; missing intervening months stay null. Not the rate paid on every card.',
+        'G.19 Consumer Credit', 'Percent', 'Monthly', 'Not Seasonally Adjusted', '1994-01-01'),
+    'DRCCLACBS': ('Delinquency Rate on Credit Card Loans, All Commercial Banks',
+        'Delinquent credit-card loans at all commercial banks as a percentage of their credit-card loans.',
+        'Bank loan performance, not all household credit-card debt or borrower-level delinquency.',
+        'Charge-Off and Delinquency Rates on Loans and Leases at Commercial Banks',
+        'Percent', 'Quarterly, End of Period', 'Seasonally Adjusted', '1991-01-01'),
+    'DRSFRMACBS': ('Delinquency Rate on Single-Family Residential Mortgages, Booked in Domestic Offices, All Commercial Banks',
+        'Delinquent single-family residential mortgages booked in domestic offices of commercial banks.',
+        'Excludes mortgages outside domestic commercial-bank books; not an all-mortgage delinquency rate.',
+        'Charge-Off and Delinquency Rates on Loans and Leases at Commercial Banks',
+        'Percent', 'Quarterly, End of Period', 'Seasonally Adjusted', '1991-01-01'),
+}
+
+PROFILES = {}
+for sid, (title, definition, meaning, dataset, units, frequency, adjustment, earliest) in SERIES.items():
+    quarter = frequency.startswith('Quarterly')
+    source = 'U.S. Bureau of Economic Analysis' if sid.startswith('PCE') else _FRB
+    annual = 'annual rate' if adjustment == 'Seasonally Adjusted Annual Rate' else 'quoted annual interest rate' if sid == 'TERMCBCCINTNS' else 'not annualized'
+    is_ratio = sid in ('MDSP', 'CDSP', 'DRCCLACBS', 'DRSFRMACBS')
+    PROFILES[sid] = dict(title=title, display_name=title, definition=definition, meaning=meaning,
+        dataset=dataset, source_agency=source, geography='United States', category='Consumers',
+        frequency=frequency, frequency_short='Q' if quarter else 'M',
+        seasonal_adjustment=adjustment,
+        seasonal_adjustment_short={'Not Seasonally Adjusted':'NSA','Seasonally Adjusted':'SA','Seasonally Adjusted Annual Rate':'SAAR'}[adjustment],
+        units=units, units_pattern=escape(units), scale=units, annual_rate_convention=annual,
+        display_label='Source-published ratio' if is_ratio else 'Source-published rate' if sid == 'TERMCBCCINTNS' else 'Original level',
+        measure_kind='source-published calculation' if is_ratio else 'native level',
+        methodology_url='https://fred.stlouisfed.org/series/' + sid,
+        coverage_version='CONSUMER-2', minimum_reviewed_date=earliest, domain='nonnegative',
+        caveat=meaning + ' Source history can be revised; only explicitly retrieved ALFRED vintages are saved.',
+        assumptions=[f'{frequency}; {adjustment.lower()}. Native units: {units}. Annual-rate convention: {annual}.',
+            'Native source values only; missing observations are not filled or interpolated.',
+            'Observation period, provider change date and retrieval time are distinct. ' + meaning],
+        terms='Public Domain: Citation Requested (official FRED series tag). Credit the original publisher and FRED.')

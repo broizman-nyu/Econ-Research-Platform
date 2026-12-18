@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "provider": "FRED/ALFRED",
+      "agency": "Federal Reserve Bank of St. Louis retrieval; original publishers BEA, BLS, DOL, Federal Reserve Board, Treasury Fiscal Service, Freddie Mac, Census/BEA and FHFA as recorded per ID",
+      "official_documentation_urls": [
+        "https://fred.stlouisfed.org/docs/api/fred/series.html",
+        "https://fred.stlouisfed.org/docs/api/fred/series_vintagedates.html",
+        "https://fred.stlouisfed.org/docs/api/fred/series_observations.html",
+        "https://fred.stlouisfed.org/docs/api/fred/realtime_period.html",
+        "https://fred.stlouisfed.org/docs/api/api_key.html",
+        "https://alfred.stlouisfed.org/help#growth_formulas"
+      ],
+      "documentation_verified_at": "2026-09-11",
+      "verified_operations": [
+        "series/vintagedates \u2014 GDPC1 418, UNRATE 799, CPIAUCSL 669 change dates through as-of 2026-09-11",
+        "series \u2014 native metadata pinned independently to two selected vintages per series; official identities, units, frequencies and adjustments verified",
+        "series/observations \u2014 GDPC1 60 quarterly rows, UNRATE 183 monthly rows, CPIAUCSL 183 monthly rows across selected vintages; original strings preserved",
+        "T1 series/observations units=lin: 482 native history rows from 2018-01-01 support 426 output-range rows and 912 derived records, with per-vintage metadata validated before use.",
+        "T1 independent reference checks: 14 pinned-vintage series/observations requests using pch/pca/pc1/chg/ch1; all 912 derived records match including missingness and five-decimal provider rounding. These references are separate from native source inputs.",
+        "A4 bounded expansion: 18 reviewed IDs, native monthly/quarterly/weekly values; seven T1 transformations remain restricted to the original three. Individual live, browser, export/learning and guarded replay evidence reused from accepted batches; no closure live retrieval."
+      ],
+      "metadata_search": "Local categorized/searchable catalog with provider variants; 18 reviewed IDs, native monthly/quarterly/weekly values; seven T1 transformations remain restricted to the original three. No general remote discovery endpoint.",
+      "release_calendar": "Not implemented; vintage list is not a complete calendar.",
+      "vintage_support": "Actual returned vintage-date lists preserved; only selected vintages retrieved. Original three evidence in M2/T1, additions and exact coverage in coverage-b8/b9/b10-indicators.json. No complete release-calendar or all-vintage claim.",
+      "authentication_requirements": "User-owned key read privately from configured .env for successful live acceptance; no credential stored in registry or requests.",
+      "rate_limit_notes": "Bounded 429/5xx retries fixture-tested. No live quota claim.",
+      "pagination_notes": "All 15 native T1 requests and 14 independent transformation reference requests fit one page. Multi-page parsing remains verified by offline tests only.",
+      "official_alternatives": [],
+      "limitations": [
+        "18 reviewed IDs, native monthly/quarterly/weekly values; seven T1 transformations remain restricted to the original three. Bounded core, not exhaustive provider coverage.",
+        "No live rate-limit/retry/multi-page stress test; exact publication times unknown.",
+        "Returned vintage-date coverage does not mean observations were retrieved for every listed date.",
+        "Network-free replay verified under process-level Python/Node API guards, not an OS firewall.",
+        "New native queries limited to ten inclusive calendar years; MORTGAGE30US reviewed from 2022-11-17 with documented holiday Wednesdays. BAA10YM catalog-only: reuse permission unresolved. PAYEMS catalog-only: direct BLS equivalent supported."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified offline",
+          "artifact": "docs/M1_OFFLINE_VERIFICATION.md",
+          "verified_at": "2026-09-11"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/M1_VERIFICATION.md \u2014 five authenticated GDPC1 requests; 60 observations over two vintages; guarded replay and workbook verification",
+          "verified_at": "2026-09-11"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/M2_FRED_VERIFICATION.md; docs/m2-fred-acceptance.json \u2014 15 requests, 426 observations, three native charts/workbooks and guarded replay",
+          "verified_at": "2026-09-11"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/T1_TRANSFORM_VERIFICATION.md; docs/t1-acceptance.json; docs/t1-provider-check.json: native lead-in history and independent growth-formula API checks; guarded replay",
+          "verified_at": "2026-09-11"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/M4_APP_VERIFICATION.md; docs/m4-acceptance.json: real Chrome selectors, saved/fresh data, matching downloads and guarded replay over unchanged reviewed definitions",
+          "verified_at": "2026-09-11"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B8_VERIFICATION.md; docs/coverage-b8-acceptance.json",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B9_VERIFICATION.md; docs/coverage-b9-acceptance.json",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B10_VERIFICATION.md; docs/coverage-b10-acceptance.json",
+          "verified_at": "2026-09-13"
+        }
+      ],
+      "last_validation_date": "2026-09-11"
+    },
+    {
+      "provider": "BLS",
+      "agency": "U.S. Bureau of Labor Statistics",
+      "official_documentation_urls": [
+        "https://www.bls.gov/developers/api_signature.htm",
+        "https://www.bls.gov/cps/definitions.htm",
+        "https://www.bls.gov/ces/",
+        "https://data.bls.gov/timeseries/LNS14000000",
+        "https://data.bls.gov/timeseries/CES0000000001"
+      ],
+      "documentation_verified_at": "2026-09-11",
+      "verified_operations": [
+        "v1 POST timeseries/data: LNS14000000 and CES0000000001; 2024-2026; 32 monthly rows each. Native values and footnotes preserved.",
+        "Eight browser export selections and two guarded snapshot replays verified; 40 browser workbook sheets reopened.",
+        "A4 bounded expansion: 22 reviewed monthly labor/price IDs, native SA or NSA conventions as individually documented; no local transformations. Individual live, browser, export/learning and guarded replay evidence reused from accepted batches; no closure live retrieval."
+      ],
+      "metadata_search": "Local categorized/searchable catalog with provider variants; 22 reviewed monthly labor/price IDs, native SA or NSA conventions as individually documented; no local transformations. No general remote discovery endpoint.",
+      "release_calendar": "Not implemented; no exact publication timestamps inferred.",
+      "vintage_support": "No historical-vintage/as-of query in this v1 connector. Saved retrieval snapshots only; null provider vintage/publication dates.",
+      "authentication_requirements": "Unregistered v1; no key required, read, sent or saved.",
+      "rate_limit_notes": "Ten inclusive calendar years per single-series request. Three bounded attempts for transient errors; retry tests are synthetic, live quota stress unverified.",
+      "pagination_notes": "No pagination or automatic year chunking. Requested 2024-2026 in one response per reviewed series; no full-history claim.",
+      "official_alternatives": [
+        "FRED UNRATE shares LNS14000000 source concept; FRED PAYEMS shares CES0000000001 concept but is catalog-only. ALFRED has separately verified vintage capabilities."
+      ],
+      "limitations": [
+        "22 reviewed monthly labor/price IDs, native SA or NSA conventions as individually documented; no local transformations. Bounded core, not exhaustive provider coverage.",
+        "BLS v1 response does not contain units/SA metadata; frozen official-page review supplies these fields explicitly.",
+        "Recent CES values may be preliminary; revisions/benchmarking can alter historical observations. Missing or unavailable periods remain null.",
+        "Network denial is process-level Python/Node guards, not OS firewall."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "docs/A2_BLS_VERIFICATION.md; docs/a2-acceptance.json",
+          "verified_at": "2026-09-11"
+        },
+        {
+          "scope": "verified offline",
+          "artifact": "docs/a2-ui-offline.json; docs/a2-replay-LNS14000000.json; docs/a2-replay-CES0000000001.json",
+          "verified_at": "2026-09-11"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B4_VERIFICATION.md; docs/coverage-b4-acceptance.json",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B5_VERIFICATION.md; docs/coverage-b5-acceptance.json",
+          "verified_at": "2026-09-13"
+        }
+      ],
+      "last_validation_date": "2026-09-11"
+    },
+    {
+      "provider": "BEA",
+      "agency": "U.S. Bureau of Economic Analysis",
+      "official_documentation_urls": [
+        "https://apps.bea.gov/api/_pdf/bea_web_service_api_user_guide.pdf",
+        "https://www.bea.gov/resources/methodologies/nipa-handbook",
+        "https://www.bea.gov/help/glossary/chained-dollar-estimates",
+        "https://www.bea.gov/help/faq/121",
+        "https://www.bea.gov/index.php/news/gdp-release-additional-information"
+      ],
+      "documentation_verified_at": "2026-09-13",
+      "verified_operations": [
+        "GetParameterList DatasetName=NIPA",
+        "GetParameterValues ParameterName=TableName, including T10106",
+        "GetData DatasetName=NIPA, TableName=T10106, Frequency=Q, Year=2024,2025,2026, ShowMillions=Y; lines 1/2/7 separately normalized",
+        "Three authenticated fresh browser selections, native learning/exports, twelve total fresh/saved browser selections and three guarded CLI replays",
+        "A4 bounded expansion: 29 reviewed NIPA quarterly/monthly IDs, native levels, published growth/contributions and price indexes; no new local transformations. Individual live, browser, export/learning and guarded replay evidence reused from accepted batches; no closure live retrieval."
+      ],
+      "metadata_search": "Local categorized/searchable catalog with provider variants; 29 reviewed NIPA quarterly/monthly IDs, native levels, published growth/contributions and price indexes; no new local transformations. No general remote discovery endpoint.",
+      "release_calendar": "Not implemented",
+      "vintage_support": "No NIPA GetData as-of/vintage parameter in verified metadata. Current revised observations and local retrieval snapshots only. Other BEA archival products not implemented.",
+      "authentication_requirements": "BEA_API_KEY loaded from environment or ignored project .env; server-side transport only. USERID echo redacted before any response persistence.",
+      "rate_limit_notes": "Official April 20 2026 guide: 100 requests, 100 MB and 30 errors per minute. Serial requests spaced >=6.1 seconds, 8 MB response cap, max three network/5xx attempts. HTTP 429 stops and records Retry-After cooldown, minimum 60 seconds; payload quota error stops. Limits across separate processes are not coordinated. Retry/quota tests synthetic only.",
+      "pagination_notes": "NIPA returns complete selected table/years without pagination here. Bound to ten calendar years and 8 MB; missing/invalid/error results rejected.",
+      "official_alternatives": [
+        "FRED GDPC1 is the related BEA GDP concept with separate ALFRED semantics; no automatic reconciliation"
+      ],
+      "limitations": [
+        "29 reviewed NIPA quarterly/monthly IDs, native levels, published growth/contributions and price indexes; no new local transformations. Bounded core, not exhaustive provider coverage.",
+        "Historical publication timestamps/vintages unknown; UTCProductionTime is response production time, not vintage",
+        "Reference year limited to reviewed 2017; changed units/base require review",
+        "Immutable credential-redacted response bytes, not credential-bearing exact wire bytes; both hashes recorded",
+        "No new local transformations, cross-provider reconciliation, calendar or scheduling; no BEA datasets beyond reviewed NIPA profiles."
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "docs/bea-ui-live.json; docs/bea-discovery.json",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified offline",
+          "artifact": "docs/bea-acceptance.json; docs/bea-parser-tests.txt; docs/bea-ui-offline.json",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B1_VERIFICATION.md; docs/coverage-b1-acceptance.json",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B2_VERIFICATION.md; docs/coverage-b2-acceptance.json",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B3_VERIFICATION.md; docs/coverage-b3-acceptance.json",
+          "verified_at": "2026-09-13"
+        }
+      ],
+      "last_validation_date": "2026-09-13"
+    },
+    {
+      "provider": "Census",
+      "agency": "U.S. Census Bureau; HUD joint housing publication where applicable",
+      "official_documentation_urls": [
+        "https://api.census.gov/data/timeseries/eits/resconst/variables.html",
+        "https://api.census.gov/data/timeseries/eits/resconst/examples.html",
+        "https://www2.census.gov/data/api-documentation/EITS_API_User_Guide_Dec2020.pdf",
+        "https://www.census.gov/econ_datasets/",
+        "https://www.census.gov/construction/nrc/methodology.html",
+        "https://www.census.gov/construction/bps/definitions.html",
+        "https://www.census.gov/construction/soc/definitions.html",
+        "https://www.census.gov/construction/nrc/cidr_foot_nrc.html"
+      ],
+      "documentation_verified_at": "2026-09-13",
+      "verified_operations": [
+        "Authenticated resconst monthly APERMITS/ASTARTS, TOTAL, US, seasonally_adj=yes, error_data=no; requested 2024-01-01 through 2026-09-13, actual through July 2026",
+        "Public API variables and official RESCONST bulk codebook/README retrieval; units K and explicit annual-rate category verified",
+        "Two fresh and six saved browser selections; 40 worksheet checks and two network-denied CLI replays",
+        "A4 bounded expansion: 19 reviewed national monthly IDs across RESCONST, RESSALES, VIP, MRTS, MTIS and M3; native units and program-specific SA/SAAR; no local transformations. Individual live, browser, export/learning and guarded replay evidence reused from accepted batches; no closure live retrieval."
+      ],
+      "metadata_search": "Local categorized/searchable catalog with provider variants; 19 reviewed national monthly IDs across RESCONST, RESSALES, VIP, MRTS, MTIS and M3; native units and program-specific SA/SAAR; no local transformations. No general remote discovery endpoint.",
+      "release_calendar": "Not implemented",
+      "vintage_support": "No historical-vintage/as-of parameter in documented resconst variables. Current revised observations and local retrieval snapshots only; update text is not vintage.",
+      "authentication_requirements": "Current API examples require a key for data queries, superseding the December 2020 guide no-key allowance. CENSUS_API_KEY from environment or ignored project .env; activation required. Metadata endpoints public. No credentials saved/logged.",
+      "rate_limit_notes": "One serial request at a time, minimum 1.1-second spacing; no excessive repeated downloads. At most three network/5xx attempts. HTTP 429 stops with Retry-After cooldown (minimum 60 seconds). Current daily registered quota not stress-tested or assumed unlimited; older guide documents 500 unregistered calls but current data queries require keys.",
+      "pagination_notes": "Bounded to ten inclusive years; selected API response capped at 4 MB. No pagination required in the verified 31-month requests; unexpected or oversized results fail. Bulk ZIP read in memory with member size bounds.",
+      "official_alternatives": [
+        "Official Census RESCONST bulk CSV/codebook and NRC release tables; permits release and later updated API can differ. No silent alternative values substituted."
+      ],
+      "limitations": [
+        "19 reviewed national monthly IDs across RESCONST, RESSALES, VIP, MRTS, MTIS and M3; native units and program-specific SA/SAAR; no local transformations. Bounded core, not exhaustive provider coverage.",
+        "Observation-level revision flags/footnotes and historical vintage lists unavailable in verified API",
+        "Original source codes and full safe responses retained. Unknown numeric markers fail; synthetic suppressed/missing checks are not live missing observations",
+        "Official older dimension XML unavailable; documented bulk download supplies validated dimensions/units",
+        "Metadata and data are separate requests, not an atomic release vintage; no exact publication timestamp inferred",
+        "No calendar, broader geography/provider scope, schedules or agent integration"
+      ],
+      "validation_evidence": [
+        {
+          "scope": "verified live",
+          "artifact": "docs/census-ui-live.json; docs/census-source-comparison.json; docs/census-official-artifacts.json",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified offline",
+          "artifact": "docs/census-acceptance.json; docs/census-ui-offline.json; tests/test_census.py synthetic checks",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B6_VERIFICATION.md; docs/coverage-b6-acceptance.json",
+          "verified_at": "2026-09-13"
+        },
+        {
+          "scope": "verified live",
+          "artifact": "docs/A4_COVERAGE_B7_VERIFICATION.md; docs/coverage-b7-acceptance.json",
+          "verified_at": "2026-09-13"
+        }
+      ],
+      "last_validation_date": "2026-09-13"
+    }
+  ]
+}

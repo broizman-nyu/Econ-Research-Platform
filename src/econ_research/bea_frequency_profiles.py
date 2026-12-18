@@ -1,0 +1,185 @@
+"""Official BEA NIPA multi-frequency indicator profiles."""
+PROFILES = {'BEA_PCE_PRICE_QUARTERLY': {'title': 'PCE price index, quarterly or annual (direct BEA)',
+                             'line': '1',
+                             'series_code': 'DPCERG',
+                             'line_description': 'Personal consumption expenditures (PCE)',
+                             'category': 'Inflation',
+                             'definition': 'PCE price index, quarterly or annual (direct BEA). Chain-type '
+                                           'price index with 2017 equal to 100.',
+                             'meaning': 'Annual observations compare annual levels; quarterly growth is at '
+                                        'an annual rate. Index levels and growth rates are distinct.',
+                             'table_name': 'T20304',
+                             'table_description': 'Table 2.3.4. Price Indexes for Personal Consumption '
+                                                  'Expenditures by Major Type of Product (A) (Q)',
+                             'metric_name': 'Fisher Price Index',
+                             'cl_unit': 'Level',
+                             'unit_multiplier': '0',
+                             'units': 'Index 2017=100',
+                             'frequency_short': 'Q',
+                             'frequency': 'Quarterly',
+                             'seasonal_adjustment': 'Seasonally Adjusted',
+                             'seasonal_adjustment_short': 'SA',
+                             'annual_rate_convention': 'not annualized',
+                             'source_url': 'https://apps.bea.gov/iTable/?reqid=19',
+                             'title_unit_marker': '[Index numbers, 2017=100]',
+                             'coverage_version': 'BEA-FREQUENCY-1',
+                             'methodology_url': 'https://www.bea.gov/resources/methodologies/nipa-handbook',
+                             'caveat': 'Current revised BEA retrieval snapshot; historical vintages are '
+                                       'unavailable.',
+                             'measure_kind': 'native level',
+                             'indicator_type': 'index',
+                             'already_percentage_change': False,
+                             'default_aggregation_method': 'average',
+                             'assumptions': ['Quarterly growth is already annualized; do not apply growth '
+                                             'again.',
+                                             'Annual values compare annual periods and are not quarterly '
+                                             'annualized growth.',
+                                             'Source snapshots remain unchanged.']},
+ 'BEA_CORE_PCE_PRICE_QUARTERLY': {'title': 'Core PCE price index, quarterly or annual (direct BEA)',
+                                  'line': '25',
+                                  'series_code': 'DPCCRG',
+                                  'line_description': 'PCE excluding food and energy',
+                                  'category': 'Inflation',
+                                  'definition': 'Core PCE price index, quarterly or annual (direct BEA). '
+                                                'Chain-type price index with 2017 equal to 100.',
+                                  'meaning': 'Annual observations compare annual levels; quarterly growth is '
+                                             'at an annual rate. Index levels and growth rates are distinct.',
+                                  'table_name': 'T20304',
+                                  'table_description': 'Table 2.3.4. Price Indexes for Personal Consumption '
+                                                       'Expenditures by Major Type of Product (A) (Q)',
+                                  'metric_name': 'Fisher Price Index',
+                                  'cl_unit': 'Level',
+                                  'unit_multiplier': '0',
+                                  'units': 'Index 2017=100',
+                                  'frequency_short': 'Q',
+                                  'frequency': 'Quarterly',
+                                  'seasonal_adjustment': 'Seasonally Adjusted',
+                                  'seasonal_adjustment_short': 'SA',
+                                  'annual_rate_convention': 'not annualized',
+                                  'source_url': 'https://apps.bea.gov/iTable/?reqid=19',
+                                  'title_unit_marker': '[Index numbers, 2017=100]',
+                                  'coverage_version': 'BEA-FREQUENCY-1',
+                                  'methodology_url': 'https://www.bea.gov/resources/methodologies/nipa-handbook',
+                                  'caveat': 'Current revised BEA retrieval snapshot; historical vintages are '
+                                            'unavailable.',
+                                  'measure_kind': 'native level',
+                                  'indicator_type': 'index',
+                                  'already_percentage_change': False,
+                                  'default_aggregation_method': 'average',
+                                  'assumptions': ['Quarterly growth is already annualized; do not apply '
+                                                  'growth again.',
+                                                  'Annual values compare annual periods and are not '
+                                                  'quarterly annualized growth.',
+                                                  'Source snapshots remain unchanged.']},
+ 'BEA_PCE_INFLATION': {'title': 'PCE inflation (BEA published annualized rate)',
+                       'line': '1',
+                       'series_code': 'DPCERV',
+                       'line_description': 'Personal consumption expenditures (PCE)',
+                       'category': 'Inflation',
+                       'definition': 'PCE inflation (BEA published annualized rate). Source-published '
+                                     'percent change from the preceding period; quarterly rates are '
+                                     'compounded annual rates.',
+                       'meaning': 'Annual observations compare annual levels; quarterly growth is at an '
+                                  'annual rate. Index levels and growth rates are distinct.',
+                       'table_name': 'T20307',
+                       'table_description': 'Table 2.3.7. Percent Change From Preceding Period in Prices for '
+                                            'Personal Consumption Expenditures by Major Type of Product (A) '
+                                            '(Q)',
+                       'metric_name': 'Fisher Price Index',
+                       'cl_unit': 'Percent change, annual rate',
+                       'unit_multiplier': '0',
+                       'units': 'Percent at annual rate',
+                       'frequency_short': 'Q',
+                       'frequency': 'Quarterly',
+                       'seasonal_adjustment': 'Seasonally Adjusted Annual Rate',
+                       'seasonal_adjustment_short': 'SAAR',
+                       'annual_rate_convention': 'annualized quarterly growth',
+                       'source_url': 'https://apps.bea.gov/iTable/?reqid=19',
+                       'title_unit_marker': '[Percent]',
+                       'coverage_version': 'BEA-FREQUENCY-1',
+                       'methodology_url': 'https://www.bea.gov/resources/methodologies/nipa-handbook',
+                       'caveat': 'Current revised BEA retrieval snapshot; historical vintages are '
+                                 'unavailable.',
+                       'measure_kind': 'source-published calculation',
+                       'indicator_type': 'growth rate',
+                       'already_percentage_change': True,
+                       'default_aggregation_method': 'average',
+                       'assumptions': ['Quarterly growth is already annualized; do not apply growth again.',
+                                       'Annual values compare annual periods and are not quarterly '
+                                       'annualized growth.',
+                                       'Source snapshots remain unchanged.']},
+ 'BEA_CORE_PCE_INFLATION': {'title': 'Core PCE inflation (BEA published annualized rate)',
+                            'line': '25',
+                            'series_code': 'DPCCRV',
+                            'line_description': 'PCE excluding food and energy',
+                            'category': 'Inflation',
+                            'definition': 'Core PCE inflation (BEA published annualized rate). '
+                                          'Source-published percent change from the preceding period; '
+                                          'quarterly rates are compounded annual rates.',
+                            'meaning': 'Annual observations compare annual levels; quarterly growth is at an '
+                                       'annual rate. Index levels and growth rates are distinct.',
+                            'table_name': 'T20307',
+                            'table_description': 'Table 2.3.7. Percent Change From Preceding Period in '
+                                                 'Prices for Personal Consumption Expenditures by Major Type '
+                                                 'of Product (A) (Q)',
+                            'metric_name': 'Fisher Price Index',
+                            'cl_unit': 'Percent change, annual rate',
+                            'unit_multiplier': '0',
+                            'units': 'Percent at annual rate',
+                            'frequency_short': 'Q',
+                            'frequency': 'Quarterly',
+                            'seasonal_adjustment': 'Seasonally Adjusted Annual Rate',
+                            'seasonal_adjustment_short': 'SAAR',
+                            'annual_rate_convention': 'annualized quarterly growth',
+                            'source_url': 'https://apps.bea.gov/iTable/?reqid=19',
+                            'title_unit_marker': '[Percent]',
+                            'coverage_version': 'BEA-FREQUENCY-1',
+                            'methodology_url': 'https://www.bea.gov/resources/methodologies/nipa-handbook',
+                            'caveat': 'Current revised BEA retrieval snapshot; historical vintages are '
+                                      'unavailable.',
+                            'measure_kind': 'source-published calculation',
+                            'indicator_type': 'growth rate',
+                            'already_percentage_change': True,
+                            'default_aggregation_method': 'average',
+                            'assumptions': ['Quarterly growth is already annualized; do not apply growth '
+                                            'again.',
+                                            'Annual values compare annual periods and are not quarterly '
+                                            'annualized growth.',
+                                            'Source snapshots remain unchanged.']},
+ 'BEA_GDP_PRICE_GROWTH': {'title': 'GDP price index growth (BEA published annualized rate)',
+                          'line': '1',
+                          'series_code': 'A191RV',
+                          'line_description': 'Gross domestic product',
+                          'category': 'Inflation',
+                          'definition': 'GDP price index growth (BEA published annualized rate). '
+                                        'Source-published percent change from the preceding period; '
+                                        'quarterly rates are compounded annual rates.',
+                          'meaning': 'Annual observations compare annual levels; quarterly growth is at an '
+                                     'annual rate. Index levels and growth rates are distinct.',
+                          'table_name': 'T10107',
+                          'table_description': 'Table 1.1.7. Percent Change From Preceding Period in Prices '
+                                               'for Gross Domestic Product (A) (Q)',
+                          'metric_name': 'Fisher Price Index',
+                          'cl_unit': 'Percent change, annual rate',
+                          'unit_multiplier': '0',
+                          'units': 'Percent at annual rate',
+                          'frequency_short': 'Q',
+                          'frequency': 'Quarterly',
+                          'seasonal_adjustment': 'Seasonally Adjusted Annual Rate',
+                          'seasonal_adjustment_short': 'SAAR',
+                          'annual_rate_convention': 'annualized quarterly growth',
+                          'source_url': 'https://apps.bea.gov/iTable/?reqid=19',
+                          'title_unit_marker': '[Percent]',
+                          'coverage_version': 'BEA-FREQUENCY-1',
+                          'methodology_url': 'https://www.bea.gov/resources/methodologies/nipa-handbook',
+                          'caveat': 'Current revised BEA retrieval snapshot; historical vintages are '
+                                    'unavailable.',
+                          'measure_kind': 'source-published calculation',
+                          'indicator_type': 'growth rate',
+                          'already_percentage_change': True,
+                          'default_aggregation_method': 'average',
+                          'assumptions': ['Quarterly growth is already annualized; do not apply growth '
+                                          'again.',
+                                          'Annual values compare annual periods and are not quarterly '
+                                          'annualized growth.',
+                                          'Source snapshots remain unchanged.']}}

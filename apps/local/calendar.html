@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Release calendar | U.S. Macroeconomic Research Platform</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/calendar.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">US</span>
+      <span class="brand-text">
+        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
+        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+      </span>
+    </a>
+    <nav class="top-links" aria-label="Analyst workspaces">
+      <a href="/">Indicator Workbench</a>
+      <a href="/frequency.html">Multi-Frequency Lab</a>
+      <a href="/saved-pair.html">Pair Econometrics</a>
+      <a href="/revisions.html">Vintage Revisions</a>
+      <a href="/release-data.html">Release Monitor</a>
+      <a href="/calendar.html" aria-current="page">Release Calendar</a>
+    </nav>
+  </header>
+
+  <main class="workspace-page calendar-page">
+    <section class="page-hero">
+      <div class="eyebrow">Verified Federal Statistical Schedule</div>
+      <h1>U.S. Economic Release calendar</h1>
+      <p id="scope" class="muted"></p>
+      <div class="calendar-note">
+        Scheduled timestamps reflect verified BLS, BEA, and U.S. Census Bureau release calendars (Eastern Time where
+        published). Check indicators on any release below to open them directly in the Release Monitor or Indicator
+        Workbench.
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="calendar-filters">
+        <div>
+          <label for="category">Statistical Category</label>
+          <select id="category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div>
+          <label for="from">From Date</label>
+          <input type="date" id="from">
+        </div>
+        <div>
+          <label for="to">Through Date</label>
+          <input type="date" id="to">
+        </div>
+      </div>
+
+      <div class="calendar-navigation">
+        <button id="previousMonth" type="button" class="secondary">← Previous Month</button>
+        <button id="nextMonth" type="button" class="secondary">Next Month →</button>
+        <button id="allDates" type="button" class="secondary">All Verified Dates</button>
+        <span id="monthLabel" class="badge badge-saved" role="status">All verified dates</span>
+
+        <span class="ml-auto-row">
+          <span id="selectedCount" class="hint m-0 fw-600">0 selected</span>
+          <a id="compareReleases" class="btn" href="/release-data.html">Open in Release Monitor →</a>
+        </span>
+      </div>
+    </section>
+
+    <p id="count" class="hint" role="status"></p>
+    <div id="events" class="calendar-events"></div>
+    <p id="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

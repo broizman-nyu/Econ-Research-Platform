@@ -1,0 +1,222 @@
+{
+  "CGDPESCNA666NRUG": {
+    "date": "2023-01-01",
+    "category": "Normal publication lag",
+    "action": "Penn World Table edition ends in 2023, updated February 2026. Use WDI for newer PPP and productivity, retaining TFP on its own basis."
+  },
+  "CGDPESUSA666NRUG": {
+    "date": "2023-01-01",
+    "category": "Normal publication lag",
+    "action": "Penn World Table edition ends in 2023, updated February 2026. Use WDI for newer PPP and productivity, retaining TFP on its own basis."
+  },
+  "CHNB6BLTT02STSAQ": {
+    "date": "2024-10-01",
+    "category": "Genuinely outdated observations",
+    "action": "No verified quarterly continuation here. WEO is annual only."
+  },
+  "CHNTMRPCPPPT": {
+    "date": "2024-01-01",
+    "category": "Incorrect series selection",
+    "action": "October 2019 regional outlook contains old projections through 2024. Historical comparisons now use WEO reported volume changes."
+  },
+  "CHNTXRPCPPPT": {
+    "date": "2024-01-01",
+    "category": "Incorrect series selection",
+    "action": "October 2019 regional outlook contains old projections through 2024. Historical comparisons now use WEO reported volume changes."
+  },
+  "CPALTT01CNM659N": {
+    "date": "2025-04-01",
+    "category": "Superseded series",
+    "action": "IMF CPI monthly all-items index. Apply calendar YoY for inflation."
+  },
+  "DDSI02CNA156NWDB": {
+    "date": "2020-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI FB.AST.NPER.ZS after checking bank reporting coverage."
+  },
+  "DDSI02USA156NWDB": {
+    "date": "2020-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI FB.AST.NPER.ZS after checking bank reporting coverage."
+  },
+  "DEBTTLCNA188A": {
+    "date": "1999-01-01",
+    "category": "Genuinely outdated observations",
+    "action": "No reviewed continuation with an identical perimeter and frequency. Retained as historical evidence."
+  },
+  "DEBTTLUSA188A": {
+    "date": "2024-01-01",
+    "category": "Normal publication lag",
+    "action": "Recent WDI release with annual reporting delay. The observation year starts January 1, not the publication deadline."
+  },
+  "EMPENGCNA148NRUG": {
+    "date": "2023-01-01",
+    "category": "Normal publication lag",
+    "action": "Penn World Table edition ends in 2023, updated February 2026. Use WDI for newer PPP and productivity, retaining TFP on its own basis."
+  },
+  "EMPENGUSA148NRUG": {
+    "date": "2023-01-01",
+    "category": "Normal publication lag",
+    "action": "Penn World Table edition ends in 2023, updated February 2026. Use WDI for newer PPP and productivity, retaining TFP on its own basis."
+  },
+  "FPCPITOTLZGUSA": {
+    "date": "2024-01-01",
+    "category": "Normal publication lag",
+    "action": "Recent WDI release with annual reporting delay. The observation year starts January 1, not the publication deadline."
+  },
+  "GCDODTOTLGDZSEUU": {
+    "date": "2015-01-01",
+    "category": "Genuinely outdated observations",
+    "action": "No reviewed continuation with an identical perimeter and frequency. Retained as historical evidence."
+  },
+  "GGGDTACNA188N": {
+    "date": "2024-01-01",
+    "category": "Superseded series",
+    "action": "Use the October 2026 WEO general government series. A different perimeter from central government."
+  },
+  "GGGDTAUSA188N": {
+    "date": "2024-01-01",
+    "category": "Superseded series",
+    "action": "Use the October 2026 WEO general government series. A different perimeter from central government."
+  },
+  "GGNLBACNA188N": {
+    "date": "2024-01-01",
+    "category": "Superseded series",
+    "action": "Use the October 2026 WEO general government series. A different perimeter from central government."
+  },
+  "GGNLBAUSA188N": {
+    "date": "2024-01-01",
+    "category": "Superseded series",
+    "action": "Use the October 2026 WEO general government series. A different perimeter from central government."
+  },
+  "MABMM301CNA189S": {
+    "date": "2022-01-01",
+    "category": "Superseded series",
+    "action": "OECD China M3 index or ECB euro-area M3 stock. Compare changes, never splice levels."
+  },
+  "MABMM301EZM189S": {
+    "date": "2023-11-01",
+    "category": "Superseded series",
+    "action": "OECD China M3 index or ECB euro-area M3 stock. Compare changes, never splice levels."
+  },
+  "NCGGXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI expenditure or BOP service flows in the stated currency. No direct splice to the old IFS vintage."
+  },
+  "NCPXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI expenditure or BOP service flows in the stated currency. No direct splice to the old IFS vintage."
+  },
+  "NFIXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI expenditure or BOP service flows in the stated currency. No direct splice to the old IFS vintage."
+  },
+  "NINVXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI expenditure or BOP service flows in the stated currency. No direct splice to the old IFS vintage."
+  },
+  "NIXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI expenditure or BOP service flows in the stated currency. No direct splice to the old IFS vintage."
+  },
+  "NMRXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Genuinely outdated observations",
+    "action": "No continuous updated constant-price level. WEO volume growth is available separately."
+  },
+  "NMSXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI expenditure or BOP service flows in the stated currency. No direct splice to the old IFS vintage."
+  },
+  "NMXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI expenditure or BOP service flows in the stated currency. No direct splice to the old IFS vintage."
+  },
+  "NXRXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Genuinely outdated observations",
+    "action": "No continuous updated constant-price level. WEO volume growth is available separately."
+  },
+  "NXSXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI expenditure or BOP service flows in the stated currency. No direct splice to the old IFS vintage."
+  },
+  "NXXDCCNA": {
+    "date": "2019-01-01",
+    "category": "Superseded series",
+    "action": "Use WDI expenditure or BOP service flows in the stated currency. No direct splice to the old IFS vintage."
+  },
+  "RGDPNACNA666NRUG": {
+    "date": "2023-01-01",
+    "category": "Normal publication lag",
+    "action": "Penn World Table edition ends in 2023, updated February 2026. Use WDI for newer PPP and productivity, retaining TFP on its own basis."
+  },
+  "RGDPNAUSA666NRUG": {
+    "date": "2023-01-01",
+    "category": "Normal publication lag",
+    "action": "Penn World Table edition ends in 2023, updated February 2026. Use WDI for newer PPP and productivity, retaining TFP on its own basis."
+  },
+  "RTFPNACNA632NRUG": {
+    "date": "2023-01-01",
+    "category": "Normal publication lag",
+    "action": "Penn World Table edition ends in 2023, updated February 2026. Use WDI for newer PPP and productivity, retaining TFP on its own basis."
+  },
+  "RTFPNAUSA632NRUG": {
+    "date": "2023-01-01",
+    "category": "Normal publication lag",
+    "action": "Penn World Table edition ends in 2023, updated February 2026. Use WDI for newer PPP and productivity, retaining TFP on its own basis."
+  },
+  "SLRTTO02CNA189N": {
+    "date": "2022-01-01",
+    "category": "Genuinely outdated observations",
+    "action": "No reviewed continuation with an identical perimeter and frequency. Retained as historical evidence."
+  },
+  "SMPOPNETMCHN": {
+    "date": "2017-01-01",
+    "category": "Superseded series",
+    "action": "Use annual WDI net migration. Do not append to older five-year estimates."
+  },
+  "SMPOPNETMEUU": {
+    "date": "2017-01-01",
+    "category": "Superseded series",
+    "action": "Use annual WDI net migration. Do not append to older five-year estimates."
+  },
+  "SMPOPNETMUSA": {
+    "date": "2017-01-01",
+    "category": "Superseded series",
+    "action": "Use annual WDI net migration. Do not append to older five-year estimates."
+  },
+  "SPDYNTFRTINCHN": {
+    "date": "2024-01-01",
+    "category": "Normal publication lag",
+    "action": "Recent WDI release with annual reporting delay. The observation year starts January 1, not the publication deadline."
+  },
+  "SPDYNTFRTINEMU": {
+    "date": "2024-01-01",
+    "category": "Normal publication lag",
+    "action": "Recent WDI release with annual reporting delay. The observation year starts January 1, not the publication deadline."
+  },
+  "SPDYNTFRTINEUU": {
+    "date": "2024-01-01",
+    "category": "Normal publication lag",
+    "action": "Recent WDI release with annual reporting delay. The observation year starts January 1, not the publication deadline."
+  },
+  "SPDYNTFRTINUSA": {
+    "date": "2024-01-01",
+    "category": "Normal publication lag",
+    "action": "Recent WDI release with annual reporting delay. The observation year starts January 1, not the publication deadline."
+  },
+  "USAB6BLTT02STSAQ": {
+    "date": "2024-10-01",
+    "category": "Genuinely outdated observations",
+    "action": "No verified quarterly continuation here. WEO is annual only."
+  }
+}

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Indicator Workbench | U.S. Macroeconomic Research Platform</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/presentation.js"></script>
+  <script defer src="/frequency-controls.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">US</span>
+      <span class="brand-text">
+        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
+        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+      </span>
+    </a>
+    <nav class="top-links" aria-label="Analyst workspaces">
+      <a href="/" aria-current="page">Indicator Workbench</a>
+      <a href="/frequency.html">Multi-Frequency Lab</a>
+      <a href="/saved-pair.html">Pair Econometrics</a>
+      <a href="/revisions.html">Vintage Revisions</a>
+      <a href="/release-data.html">Release Monitor</a>
+      <a href="/calendar.html">Release Calendar</a>
+    </nav>
+  </header>
+
+  <button id="selectionToggle" class="secondary" aria-controls="selectionSidebar" aria-expanded="false">
+    Configure indicator &amp; dates
+  </button>
+
+  <div class="layout">
+    <aside id="selectionSidebar">
+      <h1>U.S. Indicator Catalog</h1>
+      <p class="hint">215 national series across five official statistical agencies.</p>
+
+      <fieldset>
+        <legend>Series Discovery</legend>
+        <label for="search">Search catalog</label>
+        <input id="search" type="search" placeholder="Name, ticker (e.g. GDPC1, CPI), or agency">
+
+        <label for="category">Sector / Category</label>
+        <select id="category"></select>
+        <p id="catalogCount" class="hint"></p>
+
+        <label for="series">Indicator</label>
+        <select id="series"></select>
+        <p id="indicatorName" class="selected-name"></p>
+
+        <details class="indicator-info">
+          <summary>Series metadata &amp; definition</summary>
+          <p id="seriesCategory" class="eyebrow mt-8"></p>
+          <p id="seriesDefinition" class="hint"></p>
+          <p id="capability" class="hint"></p>
+          <p id="catalogMetadata" class="hint"></p>
+          <a id="catalogMethod" target="_blank" rel="noreferrer">Official agency methodology ↗</a>
+        </details>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sample &amp; Transformation</legend>
+        <div class="dates">
+          <div>
+            <label for="start">Start date</label>
+            <input id="start" type="date" value="2017-01-01">
+          </div>
+          <div>
+            <label for="end">End date</label>
+            <input id="end" type="date">
+          </div>
+        </div>
+        <p id="dateHint" class="hint"></p>
+
+        <div id="vintageControls">
+          <label for="vintage">ALFRED Real-Time Vintage</label>
+          <select id="vintage"></select>
+          <p id="vintageHint" class="hint"></p>
+          <button id="refresh" type="button" class="text-button">Query live ALFRED vintage dates</button>
+        </div>
+        <p id="snapshotHint" class="hint" hidden>
+          Direct agency endpoint returns current revised releases; saved snapshots preserve historical pulls.
+        </p>
+
+        <div id="nativeFrequencyControls" hidden>
+          <label for="nativeFrequency">BEA Native Cadence</label>
+          <select id="nativeFrequency"></select>
+        </div>
+
+        <label for="calculation">Metric / Transformation</label>
+        <select id="calculation"></select>
+
+        <details id="homeFrequencySettings">
+          <summary>Custom frequency &amp; rolling transforms</summary>
+          <label class="inline-check">
+            <input id="homeFrequencyEnabled" type="checkbox">
+            Enable custom frequency conversion
+          </label>
+          <div id="homeFrequencyFields" hidden>
+            <label for="homeDisplayFrequency">Target frequency</label>
+            <select id="homeDisplayFrequency">
+              <option value="native">Native frequency</option>
+              <option value="M">Monthly</option>
+              <option value="Q">Quarterly</option>
+              <option value="A">Annual</option>
+            </select>
+            <div id="homeFrequencyEditor"></div>
+            <label class="inline-check">
+              <input id="homePartialPeriods" type="checkbox">
+              Include preliminary partial periods
+            </label>
+          </div>
+        </details>
+
+        <button id="apply" type="button">Update Analysis</button>
+        <button id="fetch" type="button" class="secondary">Fetch Live API Release</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Saved Snapshots</legend>
+        <label for="saved">Local / Baseline Snapshot</label>
+        <select id="saved"></select>
+        <button id="open" type="button" class="secondary">Load Selected Snapshot</button>
+        <p id="savedLabel" class="hint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Multi-Series Overlay</legend>
+        <p class="hint">Pin 2 to 6 displayed series onto a unified comparative chart.</p>
+        <label class="inline-check">
+          <input id="comparisonFrequencyEnabled" type="checkbox">
+          Align mixed frequencies or dual axes
+        </label>
+        <div id="comparisonFrequencyFields" hidden>
+          <label for="comparisonFrequency">Common cadence</label>
+          <select id="comparisonFrequency">
+            <option value="native">Native frequency</option>
+            <option value="M">Monthly</option>
+            <option value="Q">Quarterly</option>
+            <option value="A">Annual</option>
+          </select>
+          <label class="inline-check">
+            <input id="comparisonPartialPeriods" type="checkbox">
+            Include partial periods
+          </label>
+        </div>
+        <ul id="comparisonPins"></ul>
+        <label for="comparisonView">Comparison scale</label>
+        <select id="comparisonView">
+          <option value="level">Native / Displayed units</option>
+          <option value="yoy_pct">Year-over-year growth (%)</option>
+          <option value="indexed">Indexed to common period (= 100)</option>
+        </select>
+        <label for="comparisonBase">Base period</label>
+        <select id="comparisonBase" disabled>
+          <option value="">Select common base date</option>
+        </select>
+        <button id="showComparison" type="button" class="secondary" disabled>Render Overlay Chart</button>
+        <p id="comparisonReason" class="hint" role="status">Pin at least two compatible indicators.</p>
+        <button id="clearComparison" type="button" class="text-button" disabled>Clear pinned series</button>
+
+        <label for="savedComparison">Saved multi-series charts</label>
+        <select id="savedComparison">
+          <option value="">Select a saved comparison</option>
+        </select>
+        <button id="openComparison" type="button" class="secondary" disabled>Open Saved Chart</button>
+      </fieldset>
+    </aside>
+
+    <main>
+      <div class="preset-strip" aria-label="Core U.S. macro benchmarks">
+        <span class="preset-label">Benchmarks</span>
+        <button type="button" class="preset-chip" data-preset="GDPC1">Real GDP</button>
+        <button type="button" class="preset-chip" data-preset="CPIAUCSL">Headline CPI</button>
+        <button type="button" class="preset-chip" data-preset="BEA_CORE_PCE_PRICE">Core PCE</button>
+        <button type="button" class="preset-chip" data-preset="UNRATE">Unemployment</button>
+        <button type="button" class="preset-chip" data-preset="CES0000000001">Nonfarm Payrolls</button>
+        <button type="button" class="preset-chip" data-preset="FEDFUNDS">Fed Funds</button>
+        <div id="providerPills" class="provider-pills" aria-label="Agency connector status"></div>
+      </div>
+
+      <div id="status" role="status" aria-live="polite">Initializing U.S. macroeconomic catalog…</div>
+      <div id="error" role="alert" hidden></div>
+
+      <section id="empty" class="empty">
+        <h2>Select a U.S. Macroeconomic Series</h2>
+        <p>Choose a benchmark above, load a bundled baseline snapshot, or fetch live agency observations.</p>
+      </section>
+
+      <article id="result" hidden>
+        <div class="result-summary">
+          <div class="summary-top">
+            <div class="eyebrow" id="origin"></div>
+            <div class="downloads">
+              <a id="excel" download>Excel (.xlsx)</a>
+              <a id="csv" download>CSV</a>
+              <button id="downloadSvg" type="button" class="secondary">SVG</button>
+              <button id="downloadPng" type="button" class="secondary">PNG</button>
+              <button id="addComparison" type="button" class="secondary comparison-add">+ Pin to Overlay</button>
+            </div>
+          </div>
+
+          <div class="title-row">
+            <div>
+              <h2 id="title"></h2>
+              <p id="displayedCalculation"></p>
+              <p id="subtitle"></p>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid">
+            <div class="kpi-card">
+              <div class="kpi-label">Latest Observation</div>
+              <div class="kpi-value" id="kpiLatest">—</div>
+              <div class="kpi-sub" id="kpiLatestPeriod">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Period Change</div>
+              <div class="kpi-value" id="kpiDelta">—</div>
+              <div class="kpi-sub" id="kpiDeltaSub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Sample Mean &amp; Volatility</div>
+              <div class="kpi-value" id="kpiMean">—</div>
+              <div class="kpi-sub" id="kpiSd">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Window Min / Max</div>
+              <div class="kpi-value" id="kpiRange">—</div>
+              <div class="kpi-sub" id="kpiObsCount">—</div>
+            </div>
+          </div>
+
+          <div class="facts">
+            <span id="range"></span>
+            <span id="coverage"></span>
+            <span id="vintageLabel"></span>
+            <span id="retrieval"></span>
+          </div>
+
+          <div class="inspect-bar">
+            <label for="inspectObservation">Inspect observation</label>
+            <select id="inspectObservation"></select>
+            <span id="selectedValue"></span>
+          </div>
+        </div>
+
+        <div role="tablist" aria-label="Analysis views">
+          <button id="tab-chart" role="tab" aria-controls="panel-chart" aria-selected="true" tabindex="0">Chart</button>
+          <button id="tab-data" role="tab" aria-controls="panel-data" aria-selected="false" tabindex="-1">Data Table</button>
+          <button id="tab-learn" role="tab" aria-controls="panel-learn" aria-selected="false" tabindex="-1">Methodology &amp; Math</button>
+        </div>
+
+        <section id="panel-chart" role="tabpanel" aria-labelledby="tab-chart">
+          <section class="chart-card">
+            <div id="chart" tabindex="0" role="img" aria-label="Interactive U.S. macroeconomic time-series chart."></div>
+            <p id="hover" aria-live="polite">Hover over the chart or press Left/Right arrow keys to audit individual observations.</p>
+            <p class="hint">Missing observations break the series line without interpolation; vertical axis auto-scales to displayed values.</p>
+          </section>
+
+          <section id="chartExplanation" class="chart-explanation" aria-labelledby="chartCalculation">
+            <h3 id="chartCalculation"></h3>
+            <p id="chartFormula" class="equation"></p>
+            <p id="chartMeaning"></p>
+            <details id="chartWorked">
+              <summary>Arithmetic audit for inspected observation</summary>
+              <p id="chartExampleSummary"></p>
+              <p id="chartVariables"></p>
+              <ul id="chartInputs"></ul>
+              <p id="chartArithmetic" class="equation"></p>
+              <p id="chartMissing"></p>
+              <p id="chartRounding" class="hint"></p>
+            </details>
+            <div class="explanation-links">
+              <button id="openFullExplanation" type="button" class="text-button">View full methodology &amp; assumptions →</button>
+              <a id="chartMethod" target="_blank" rel="noreferrer">Official agency methodology ↗</a>
+            </div>
+          </section>
+          <div id="notes" class="notes"></div>
+        </section>
+
+        <section id="panel-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+          <section class="data-section">
+            <div class="table-heading">
+              <h3>Observation Ledger <span id="rowCount"></span></h3>
+            </div>
+            <p class="hint">Click any row to audit its exact underlying source inputs and vintage provenance.</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th>Audit</th>
+                    <th id="valueHeader" class="num-col">Value</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" hidden>
+          <section class="learning">
+            <section class="method">
+              <h3>Specification &amp; Economic Interpretation</h3>
+              <p id="explanation"></p>
+              <p id="caveat" class="hint"></p>
+              <a id="methodLink" target="_blank" rel="noreferrer">Official methodology ↗</a>
+              <span> · </span>
+              <a id="sourceLink" target="_blank" rel="noreferrer">Primary agency series ↗</a>
+            </section>
+
+            <section id="learning" aria-labelledby="learningTitle">
+              <h3 id="learningTitle" class="mt-14">Observation-Level Arithmetic Verification</h3>
+              <p id="exampleSummary" class="text-teal-strong" aria-live="polite"></p>
+              <details id="mathPanel" open>
+                <summary>Exact formula &amp; substituted inputs</summary>
+                <p id="equation" class="equation"></p>
+                <p id="variables"></p>
+                <ul id="inputs"></ul>
+                <p id="arithmetic" class="equation"></p>
+                <p id="missingReason"></p>
+                <p id="rounding" class="hint"></p>
+              </details>
+              <details id="meaningPanel" open>
+                <summary>Macroeconomic interpretation</summary>
+                <p id="meaning"></p>
+              </details>
+              <details id="assumptionsPanel">
+                <summary>Measurement assumptions &amp; boundaries</summary>
+                <ul id="assumptions"></ul>
+                <div id="learningLinks"></div>
+              </details>
+            </section>
+          </section>
+        </section>
+
+        <details id="provenance" class="card mt-16">
+          <summary>Snapshot SHA-256 Provenance &amp; Raw Metadata</summary>
+          <div class="metadata-scroll">
+            <table aria-label="Series provenance metadata">
+              <tbody id="metadataRows"></tbody>
+            </table>
+          </div>
+          <details id="rawMetadata">
+            <summary>Inspect raw JSON envelope</summary>
+            <p id="learningVersion" class="hint"></p>
+            <pre id="details"></pre>
+          </details>
+        </details>
+      </article>
+
+      <article id="comparison" hidden>
+        <div class="result-summary">
+          <div class="summary-top">
+            <div class="eyebrow">Multi-Series Comparative Overlay</div>
+            <div class="downloads">
+              <a id="comparisonExcel" download>Excel (.xlsx)</a>
+              <a id="comparisonCsv" download>CSV</a>
+              <a id="comparisonNativeCsv" download hidden>Native CSV</a>
+              <button id="comparisonSvgBtn" type="button" class="secondary">SVG</button>
+              <button id="comparisonPngBtn" type="button" class="secondary">PNG</button>
+            </div>
+          </div>
+          <h2 id="comparisonTitle">Combined Indicator Graph</h2>
+          <button id="comparisonAddCurrent" type="button" class="secondary" hidden>+ Pin converted indicator to overlay</button>
+          <p id="comparisonSubtitle"></p>
+        </div>
+
+        <section class="chart-card">
+          <div id="comparisonChart" role="img" tabindex="0" aria-label="Combined multi-indicator chart"></div>
+          <p id="comparisonNote" class="hint"></p>
+        </section>
+
+        <section class="data-section mt-16">
+          <h3>Aligned Comparative Ledger</h3>
+          <p class="hint">Blank cells indicate no published observation on that date; zero interpolation is applied.</p>
+          <div class="max-w-280 mb-8">
+            <label for="comparisonDate">Inspect shared observation date</label>
+            <select id="comparisonDate">
+              <option value="">Select date</option>
+            </select>
+          </div>
+          <p id="comparisonPoint" class="hint"></p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr id="comparisonHeaders"></tr>
+              </thead>
+              <tbody id="comparisonRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

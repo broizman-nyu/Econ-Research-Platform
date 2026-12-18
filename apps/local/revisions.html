@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Real GDP revisions | U.S. Macroeconomic Research Platform</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/presentation.js"></script>
+  <script defer src="/revisions.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">US</span>
+      <span class="brand-text">
+        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
+        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+      </span>
+    </a>
+    <nav class="top-links" aria-label="Analyst workspaces">
+      <a href="/">Indicator Workbench</a>
+      <a href="/frequency.html">Multi-Frequency Lab</a>
+      <a href="/saved-pair.html">Pair Econometrics</a>
+      <a href="/revisions.html" aria-current="page">Vintage Revisions</a>
+      <a href="/release-data.html">Release Monitor</a>
+      <a href="/calendar.html">Release Calendar</a>
+    </nav>
+  </header>
+
+  <main class="workspace-page revision-page">
+    <section class="page-hero">
+      <div class="eyebrow">ALFRED Real-Time Macroeconomic Vintage Analysis</div>
+      <h1>Real GDP revisions (GDPC1)</h1>
+      <p>
+        Measure how official BEA Real Gross Domestic Product estimates evolved across consecutive ALFRED vintage
+        releases for the exact same reference quarter — isolating statistical data revisions from quarter-over-quarter
+        economic growth.
+      </p>
+      <div class="toolbar-actions mt-14">
+        <button id="refreshRevision" type="button">Query ALFRED for Newer GDP Vintages</button>
+        <span id="refreshStatus" class="hint" role="status">Displaying verified multi-vintage ALFRED snapshot.</span>
+      </div>
+    </section>
+
+    <p id="error" role="alert" hidden></p>
+
+    <div id="result" hidden>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Vintage Pair Compared</div>
+          <div class="kpi-value kpi-value-sm" id="kpiVintages">—</div>
+          <div class="kpi-sub" id="kpiComparableCount">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mean Signed Revision</div>
+          <div class="kpi-value" id="kpiMeanRev">—</div>
+          <div class="kpi-sub">Billions of Chained 2017 $</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Largest Upward Revision</div>
+          <div class="kpi-value kpi-pos" id="kpiMaxUp">—</div>
+          <div class="kpi-sub" id="kpiMaxUpPeriod">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Largest Downward Revision</div>
+          <div class="kpi-value kpi-neg" id="kpiMaxDown">—</div>
+          <div class="kpi-sub" id="kpiMaxDownPeriod">—</div>
+        </div>
+      </div>
+
+      <section class="chart-card mb-18">
+        <div class="summary-top mb-8">
+          <div>
+            <div class="eyebrow">Cross-Quarter Revision Profile</div>
+            <h3 class="mt-2-mb-0">Signed Real GDP Revision by Reference Quarter (Later Vintage minus Earlier Vintage)</h3>
+          </div>
+          <div class="downloads">
+            <button id="revSvgBtn" type="button" class="secondary">SVG</button>
+            <button id="revPngBtn" type="button" class="secondary">PNG</button>
+          </div>
+        </div>
+        <div id="revisionChart" role="img" aria-label="Signed GDP revision bar chart across quarters"></div>
+        <p class="hint">Click any bar or table row below to inspect exact raw response hashes and retrieval timestamps for that quarter.</p>
+      </section>
+
+      <section class="card">
+        <div class="toolbar-row row-between-center">
+          <div>
+            <div class="eyebrow">Single-Quarter Provenance Audit</div>
+            <h2 id="periodTitle" class="my-2"></h2>
+            <p id="identity" class="hint"></p>
+          </div>
+          <div class="flex-fixed-220">
+            <label for="period">Inspect Reference Quarter</label>
+            <select id="period" aria-label="Observation quarter"></select>
+          </div>
+        </div>
+
+        <div class="revision-values">
+          <section>
+            <h3 id="earlierTitle"></h3>
+            <strong id="earlierValue"></strong>
+            <p id="earlierRetrieval" class="hint"></p>
+          </section>
+          <section>
+            <h3 id="laterTitle"></h3>
+            <strong id="laterValue"></strong>
+            <p id="laterRetrieval" class="hint"></p>
+          </section>
+          <section class="revision-difference">
+            <h3>Signed Revision (Later − Earlier)</h3>
+            <strong id="difference"></strong>
+            <p id="pctDifference" class="hint"></p>
+          </section>
+        </div>
+
+        <p id="status" class="hint" role="status"></p>
+        <p id="method" class="hint"></p>
+        <p id="publication" class="hint"></p>
+        <p><a id="source" target="_blank" rel="noreferrer">Official FRED/ALFRED GDPC1 series ↗</a></p>
+
+        <details>
+          <summary>Cryptographic SHA-256 Snapshot &amp; Response Provenance</summary>
+          <dl class="mt-10">
+            <dt>Snapshot SHA-256</dt>
+            <dd id="snapshot"></dd>
+            <dt>Earlier Vintage Response SHA-256</dt>
+            <dd id="earlierHash"></dd>
+            <dt>Later Vintage Response SHA-256</dt>
+            <dd id="laterHash"></dd>
+          </dl>
+        </details>
+      </section>
+
+      <section class="data-section">
+        <h3>Complete Quarterly Revision Ledger</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Quarter</th>
+                <th class="num-col" id="thEarlier">Earlier Vintage</th>
+                <th class="num-col" id="thLater">Later Vintage</th>
+                <th class="num-col">Signed Revision</th>
+                <th class="num-col">Relative (%)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="revisionTableRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Multi-Frequency Lab | U.S. Macroeconomic Research Platform</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/presentation.js"></script>
+  <script defer src="/frequency.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark">US</span>
+      <span class="brand-text">
+        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
+        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+      </span>
+    </a>
+    <nav class="top-links" aria-label="Analyst workspaces">
+      <a href="/">Indicator Workbench</a>
+      <a href="/frequency.html" aria-current="page">Multi-Frequency Lab</a>
+      <a href="/saved-pair.html">Pair Econometrics</a>
+      <a href="/revisions.html">Vintage Revisions</a>
+      <a href="/release-data.html">Release Monitor</a>
+      <a href="/calendar.html">Release Calendar</a>
+    </nav>
+  </header>
+
+  <main class="workspace-page frequency-page">
+    <section class="page-hero">
+      <div class="eyebrow">Cross-Cadence Alignment &amp; Dual-Axis Transformations</div>
+      <h1>Multi-Frequency Macro Lab</h1>
+      <p>
+        Align heterogeneous U.S. time series (Daily, Weekly, Monthly, Quarterly, Annual) onto a common calendar
+        frequency using explicit economic aggregation rules before applying growth rates, rolling volatility, or
+        base-period indexing. Zero implicit interpolation is performed.
+      </p>
+    </section>
+
+    <div class="preset-strip" aria-label="Multi-frequency analyst templates">
+      <span class="preset-label">Templates</span>
+      <button type="button" class="preset-chip" data-tpl="cpi-gdp">CPI vs. Real GDP (Quarterly YoY)</button>
+      <button type="button" class="preset-chip" data-tpl="labor">Payrolls vs. Unemployment (Monthly)</button>
+      <button type="button" class="preset-chip" data-tpl="policy-inflation">Fed Funds vs. Headline CPI</button>
+      <button type="button" class="preset-chip" data-tpl="bea-core">BEA Core PCE vs. Real GDP</button>
+    </div>
+
+    <div id="status" role="status"></div>
+    <div id="error" role="alert" hidden></div>
+
+    <section class="card">
+      <div class="toolbar-row">
+        <div>
+          <label for="start">Sample start</label>
+          <input id="start" type="date" value="2019-01-01">
+        </div>
+        <div>
+          <label for="end">Sample end</label>
+          <input id="end" type="date">
+        </div>
+        <div>
+          <label for="common">Target chart frequency</label>
+          <select id="common">
+            <option value="native">Native frequency</option>
+            <option value="M">Monthly</option>
+            <option value="Q" selected>Quarterly</option>
+            <option value="A">Annual</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="inline-check mt-12">
+        <input id="partial" type="checkbox">
+        Include incomplete calendar periods as preliminary observations
+      </label>
+
+      <div class="toolbar-actions">
+        <button id="add" type="button" class="secondary">+ Add Series Slot</button>
+        <button id="saved" type="button">1. Load Saved / Baseline Snapshots</button>
+        <button id="fresh" type="button" class="secondary">Fetch Live Agency Data</button>
+        <button id="graph" type="button" disabled>2. Build Aligned Chart &amp; Workbook</button>
+      </div>
+    </section>
+
+    <div id="selections"></div>
+
+    <section id="result" hidden>
+      <div class="result-summary">
+        <div class="summary-top">
+          <div class="eyebrow">Frequency-Aligned Output</div>
+          <div class="downloads">
+            <a id="excel" download>Excel (.xlsx)</a>
+            <a id="csv" download>Aligned CSV</a>
+            <a id="native" download hidden>Native CSV</a>
+            <button id="downloadSvg" type="button" class="secondary">SVG</button>
+            <button id="downloadPng" type="button" class="secondary">PNG</button>
+          </div>
+        </div>
+        <h2 id="title"></h2>
+        <p id="note" class="hint"></p>
+      </div>
+
+      <section class="chart-card">
+        <div id="chart" role="img" aria-label="Frequency-aligned multi-indicator chart"></div>
+      </section>
+
+      <section class="card mt-16">
+        <h3>Series Transformation &amp; Vintage Provenance</h3>
+        <div id="provenance" class="hint"></div>
+      </section>
+
+      <section class="data-section">
+        <h3>Aligned Period Observations</h3>
+        <div class="table-scroll">
+          <table>
+            <thead id="head"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <details class="card mt-18">
+      <summary>Saved Frequency Comparisons</summary>
+      <div class="toolbar-row mt-10">
+        <div>
+          <label for="savedComparison">Saved comparison</label>
+          <select id="savedComparison"></select>
+        </div>
+        <div class="flex-auto-none">
+          <button id="openComparison" type="button" class="secondary">Open Saved Comparison</button>
+        </div>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

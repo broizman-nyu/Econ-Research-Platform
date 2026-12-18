@@ -1,0 +1,1087 @@
+"""Single-user localhost HTTP server and orchestration adapter for the U.S. Macroeconomic Research Platform."""
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+from datetime import date
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import secrets
+import socket
+import time
+from urllib.parse import urlsplit
+from uuid import uuid4
+
+import openpyxl
+
+from . import bea, bls, census, nyfed
+from .calendar import calendar_payload
+from .catalog import indicators
+from .comparison import (
+    M3_BUSINESS_INVESTMENT,
+    M3_MOM_KEY,
+    comparison_data,
+    comparison_svg,
+    export_comparison,
+    measure_key,
+)
+from .fred import FredClient, ResearchError, canonical, choose_vintages, digest, iso_date, load_key, utc_now
+from .io_safety import atomic_write_bytes
+from .learning import learning_records, series_definition
+from .native import PROFILES, period_index
+from .normalize import normalize, page_rows
+from .outputs import chart_svg, export_outputs
+from .pipeline import ROOT, code_identity, retrieve, retrieve_transformed
+from .recession_context import recession_bands
+from .revisions import compare_vintages, latest_gdpc1_revision
+from .saved_pair import saved_pair_data
+from .storage import replay, save_snapshot
+from .transformations import definitions
+from .unit_rules import display_choices
+from .views import normalize_view, selected_rows, selection_payload
+
+
+def read_export(path: Path) -> bytes:
+    """Read a completed local export with bounded retries for sync/AV file locks."""
+    for attempt in range(3):
+        try:
+            return path.read_bytes()
+        except PermissionError:
+            if attempt < 2:
+                time.sleep(0.1 * (attempt + 1))
+        except OSError:
+            break
+    raise ResearchError(
+        "Saved download is temporarily unavailable. Try downloading again; existing files are preserved."
+    )
+
+
+def _runtime_versions() -> dict[str, str]:
+    return {
+        "python": platform.python_version(),
+        "openpyxl": openpyxl.__version__,
+    }
+
+
+class ResearchApp:
+    """Stateful single-user research workspace coordinator."""
+
+    def __init__(self, root: Path = ROOT, *, offline: bool = False, render: bool = False):
+        self.root = root
+        self.offline = offline
+        self.render = render
+        self.runs: dict[str, Path] = {}
+        self.results: dict[str, Path] = {}
+        self.comparisons: dict[str, Path] = {}
+        self.jobs: dict[str, dict] = {}
+        self._run_cache: dict[tuple, tuple] = {}
+        self._cmp_cache: dict[tuple, tuple] = {}
+        self._disk_index_loaded = False
+        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="research")
+        self.token = secrets.token_urlsafe(32)
+
+    def _index_cache_path(self) -> Path:
+        return self.root / "data" / "cache" / "catalog_index.json"
+
+    def _load_disk_index(self) -> None:
+        if self._disk_index_loaded:
+            return
+        self._disk_index_loaded = True
+        idx_path = self._index_cache_path()
+        if not idx_path.is_file():
+            return
+        try:
+            raw = json.loads(idx_path.read_bytes())
+            for key_str, val in raw.get("runs", {}).items():
+                rel_path, mtime_ns, size = json.loads(key_str)
+                self._run_cache[(self.root / rel_path, mtime_ns, size)] = tuple(val)
+            for key_str, val in raw.get("cmps", {}).items():
+                rel_path, mtime_ns, size = json.loads(key_str)
+                self._cmp_cache[(self.root / rel_path, mtime_ns, size)] = tuple(val)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+
+    def _save_disk_index(self, dir_count: int) -> None:
+        if dir_count < 20:
+            return
+        idx_path = self._index_cache_path()
+        try:
+            runs_out = {}
+            for (path, mtime_ns, size), val in self._run_cache.items():
+                try:
+                    rel = path.relative_to(self.root).as_posix()
+                    runs_out[json.dumps([rel, mtime_ns, size])] = list(val)
+                except ValueError:
+                    continue
+            cmps_out = {}
+            for (path, mtime_ns, size), val in self._cmp_cache.items():
+                try:
+                    rel = path.relative_to(self.root).as_posix()
+                    cmps_out[json.dumps([rel, mtime_ns, size])] = list(val)
+                except ValueError:
+                    continue
+            atomic_write_bytes(idx_path, canonical({"runs": runs_out, "cmps": cmps_out}))
+        except OSError:
+            pass
+
+    def _parse_snapshot_entry(self, path: Path, display_name: str, rel_for_id: str, valid_ids: set[str]):
+        obj = json.loads(path.read_bytes())
+        payload = obj["payload"]
+        if payload.get("series_id") not in valid_ids or payload.get("evidence_kind") != "live API":
+            return (None, None)
+        if payload.get("schema_version", 1) == 1:
+            return (None, None)
+        run_id = digest(rel_for_id.encode())[:24]
+        if payload.get("schema_version") in (5, 6, 7, 8):
+            envelopes = [payload["response"]]
+        else:
+            envelopes = [e for group in payload["vintages"].values() for e in group["observations"]]
+        retrieved_at = sorted({e["retrieved_at"] for e in envelopes})
+        start = payload.get("view", {}).get(
+            "start",
+            payload.get("analysis", {}).get("output_start", payload["query"]["start"]),
+        )
+        end = payload.get("view", {}).get(
+            "end",
+            payload.get("analysis", {}).get("output_end", payload["query"]["end"]),
+        )
+        calculation = payload.get("view", {}).get(
+            "calculation",
+            payload.get("analysis", {}).get("preview", "level"),
+        )
+        entry = dict(
+            id=run_id,
+            name=display_name,
+            series_id=payload["series_id"],
+            created_at=payload["created_at"],
+            retrieved_at=retrieved_at,
+            start=start,
+            end=end,
+            calculation=calculation,
+            bundled=rel_for_id.startswith("data/samples/"),
+        )
+        return (run_id, entry)
+
+    def provider_status(self) -> dict[str, dict]:
+        """Return safe boolean credential/readiness status for each supported U.S. agency."""
+        env_path = self.root / ".env"
+
+        def has_key(loader) -> bool:
+            try:
+                loader(env_path)
+                return True
+            except ResearchError:
+                return False
+
+        fred_ok = False if self.offline else has_key(load_key)
+        bea_ok = False if self.offline else has_key(bea.load_key)
+        census_ok = False if self.offline else has_key(census.load_key)
+        return {
+            "FRED": {"key_required": True, "configured": fred_ok, "ready": not self.offline and fred_ok},
+            "BLS": {"key_required": False, "configured": True, "ready": not self.offline},
+            "BEA": {"key_required": True, "configured": bea_ok, "ready": not self.offline and bea_ok},
+            "Census": {"key_required": True, "configured": census_ok, "ready": not self.offline and census_ok},
+            "NY Fed": {"key_required": False, "configured": True, "ready": not self.offline},
+        }
+
+    def catalog(self) -> dict:
+        self._load_disk_index()
+        runs = []
+        valid_ids = {*PROFILES, *bls.PROFILES, *bea.PROFILES, *census.PROFILES, *nyfed.PROFILES}
+        cache_dirty = False
+
+        # 1. Bundled baseline snapshots (tracked in data/samples/ so fresh clones work immediately)
+        samples_dir = self.root / "data" / "samples"
+        if samples_dir.is_dir():
+            for path in sorted(samples_dir.glob("*.json")):
+                try:
+                    st = path.stat()
+                    ckey = (path, st.st_mtime_ns, st.st_size)
+                    cached = self._run_cache.get(ckey)
+                    if cached is None:
+                        rel_id = f"data/samples/{path.name}"
+                        cached = self._parse_snapshot_entry(path, f"baseline-{path.stem}", rel_id, valid_ids)
+                        self._run_cache[ckey] = cached
+                    run_id, entry = cached
+                    if run_id is not None:
+                        self.runs[run_id] = path
+                        runs.append(dict(entry))
+                except (OSError, ValueError, KeyError, TypeError):
+                    continue
+
+        # 2. User-generated local saved runs in exports/
+        exports_dir = self.root / "exports"
+        dir_names = sorted(e.name for e in os.scandir(exports_dir) if e.is_dir()) if exports_dir.is_dir() else []
+        for dname in dir_names:
+            if dname.startswith("comparison-"):
+                continue
+            parent = exports_dir / dname
+            path = parent / "snapshot.json"
+            try:
+                st = path.stat()
+                if dname.startswith("app-") and not (parent / "app-selection.json").is_file():
+                    continue
+                ckey = (path, st.st_mtime_ns, st.st_size)
+                cached = self._run_cache.get(ckey)
+                if cached is None:
+                    cached = self._parse_snapshot_entry(path, dname, f"exports/{dname}/snapshot.json", valid_ids)
+                    self._run_cache[ckey] = cached
+                    cache_dirty = True
+                run_id, entry = cached
+                if run_id is None:
+                    continue
+                self.runs[run_id] = path
+                runs.append(dict(entry))
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+
+        runs.sort(
+            key=lambda r: (
+                not r.get("bundled", False),
+                not (r["name"].startswith("t1-") and r["name"].endswith("-live")),
+                r["name"],
+            )
+        )
+
+        saved_comparisons = []
+        for dname in dir_names:
+            match = re.fullmatch(r"comparison-([a-f0-9]{32})", dname)
+            if not match:
+                continue
+            path = exports_dir / dname
+            cmp_json = path / "comparison.json"
+            if not cmp_json.is_file() or not (path / "preview.svg").is_file():
+                continue
+            try:
+                st = cmp_json.stat()
+                ckey = (path, st.st_mtime_ns, st.st_size)
+                cached = self._cmp_cache.get(ckey)
+                if cached is None:
+                    item = json.loads(read_export(cmp_json))
+                    release_graph = (
+                        item.get("comparison_kind") == "release_data"
+                        and item.get("title") == "Release indicator comparison"
+                        and item.get("view") in ("indexed", "base_change")
+                        and 2 <= len(item.get("series", [])) <= 6
+                    )
+                    m3_graph = (
+                        item.get("title") == "US Durable Goods and Business Capital Investment"
+                        and {series["series_id"] for series in item.get("series", [])} == M3_BUSINESS_INVESTMENT
+                        and item.get("measure_type") == list(M3_MOM_KEY)
+                    )
+                    if not release_graph and item.get("comparison_kind") != "frequency" and not m3_graph:
+                        self._cmp_cache[ckey] = (None, None)
+                        cache_dirty = True
+                        continue
+                    cached = (match[1], dict(id=match[1], title=item["title"], saved_at=item.get("saved_at")))
+                    self._cmp_cache[ckey] = cached
+                    cache_dirty = True
+                cid, entry = cached
+                if cid is None:
+                    continue
+                self.comparisons[cid] = path
+                saved_comparisons.append(dict(entry))
+            except (ResearchError, OSError, ValueError, KeyError, TypeError):
+                continue
+
+        if cache_dirty:
+            self._save_disk_index(len(dir_names))
+
+        saved_comparisons.sort(key=lambda item: item["saved_at"] or "", reverse=True)
+        return dict(
+            token=self.token,
+            offline=self.offline,
+            today=date.today().isoformat(),
+            providers=self.provider_status(),
+            runs=runs,
+            saved_comparisons=saved_comparisons,
+            series=indicators(),
+        )
+
+    def source(self, run_id: str):
+        path = self.runs.get(run_id)
+        if path is None:
+            raise ResearchError("Saved run is unavailable. Refresh the saved-run list.")
+        return replay(path)
+
+    def describe(self, run_id: str) -> dict:
+        _, payload, data = self.source(run_id)
+        if payload.get("schema_version") in (5, 6, 7, 8):
+            return dict(
+                run_id=run_id,
+                series_id=data["series_id"],
+                provider=payload["provider"],
+                source_frequency=data["metadata"]["snapshot"].get("frequency_short"),
+                start=data["query"]["start"],
+                end=data["query"]["end"],
+                input_start=payload["query"]["start"],
+                input_end=payload["query"]["end"],
+                selected_vintages=[],
+                saved_vintages=[],
+                available_vintages=[],
+                as_of=None,
+                calculation="level",
+            )
+        return dict(
+            run_id=run_id,
+            series_id=data["series_id"],
+            start=data["query"]["start"],
+            end=data["query"]["end"],
+            input_start=payload["query"]["start"],
+            input_end=payload["query"]["end"],
+            selected_vintages=data["selected_vintages"],
+            saved_vintages=sorted(payload["vintages"]),
+            available_vintages=data["available_vintages"],
+            as_of=payload["query"]["as_of"],
+            calculation=payload.get("view", {}).get("calculation", data.get("analysis", {}).get("preview", "level")),
+        )
+
+    def client(self, sid: str) -> FredClient:
+        if self.offline:
+            raise ResearchError("Offline mode: fresh retrieval is disabled. Open a saved run.")
+        return FredClient(load_key(self.root / ".env"), self.root / "data", force_refresh=True, series_id=sid)
+
+    def fresh_dates(self, sid: str) -> dict:
+        if sid not in PROFILES:
+            raise ResearchError("Select a reviewed series.")
+        as_of = date.today().isoformat()
+        pages = self.client(sid).pages(
+            "series/vintagedates",
+            {"realtime_start": "1776-07-04", "realtime_end": as_of},
+            "vintage_dates",
+        )
+        dates = [v for v, _ in page_rows(pages, "vintage_dates")]
+        choose_vintages(dates, "latest", as_of)
+        return dict(series_id=sid, available_vintages=dates, saved_vintages=[], as_of=as_of)
+
+    def refresh_gdp_revision(self, request: dict) -> dict:
+        """Execute an explicit live ALFRED GDPC1 request and validate before saving."""
+        if request:
+            raise ResearchError("GDP revision refresh takes no series or date overrides.")
+        as_of = date.today().isoformat()
+        query = dict(start="2019-01-01", end=as_of, as_of=as_of, selection="previous,latest")
+        payload = retrieve(self.client("GDPC1"), query, "live API", native=True)
+        if payload.get("evidence_kind") != "live API" or payload.get("schema_version") != 2:
+            raise ResearchError("GDP revision refresh did not return native live evidence.")
+        compare_vintages(normalize(payload), "pre-save validation")
+        saved, normalized = save_snapshot(payload, self.root / "data/revisions")
+        snapshot_id, _, checked = replay(saved)
+        if checked != normalized:
+            raise ResearchError("Saved GDP revision refresh did not reproduce.")
+        report = compare_vintages(checked, snapshot_id)
+        report["refresh_checked_at"] = utc_now()
+        report["refresh_note"] = (
+            f"Latest returned GDPC1 change date: {report['later_vintage']}. "
+            "A BEA publication does not establish FRED/ALFRED availability."
+        )
+        return report
+
+    def analyze(self, request: dict) -> dict:
+        sid = request.get("series_id")
+        if sid in bls.PROFILES or sid in bea.PROFILES or sid in census.PROFILES or sid in nyfed.PROFILES:
+            return self.analyze_provider(request)
+        if sid not in PROFILES:
+            raise ResearchError("Catalog-only indicator: retrieval and analysis are not implemented.")
+
+        start, end = iso_date(request.get("start")), iso_date(request.get("end"))
+        if start > end:
+            raise ResearchError("Start date must be on or before end date.")
+        try:
+            period_index(start, PROFILES[sid]["frequency_short"])
+        except ResearchError:
+            raise ResearchError(
+                "Start must be the first day of a month; GDP requires January, April, July or October 1."
+            ) from None
+
+        calc = request.get("calculation", "level")
+        if calc != "level" and calc not in definitions(sid):
+            raise ResearchError("Calculation is not supported for this series.")
+
+        mode = request.get("mode")
+        vintage = request.get("vintage", "latest")
+        if mode == "fresh":
+            query = dict(start=start, end=end, as_of=date.today().isoformat(), selection=vintage)
+            client = self.client(sid)
+            payload = (
+                retrieve(client, query, "live API", native=True)
+                if calc == "level"
+                else retrieve_transformed(client, query, calc, calc)
+            )
+            parent_path, _ = save_snapshot(payload, self.root / "data/snapshots")
+            parent_id, payload, _ = replay(parent_path)
+        elif mode == "saved":
+            parent_id, payload, _ = self.source(request.get("run_id"))
+            if payload["series_id"] != sid:
+                raise ResearchError("Saved run belongs to a different series. Open a matching saved run.")
+        else:
+            raise ResearchError("Choose saved data or an explicit fresh retrieval.")
+
+        available = [v for v, _ in page_rows(payload["vintage_pages"], "vintage_dates")]
+        chosen = choose_vintages(available, vintage, payload["query"]["as_of"])
+        if len(chosen) != 1:
+            raise ResearchError("Select one vintage per chart and download.")
+
+        view = selection_payload(payload, parent_id, start, end, chosen[0], calc)
+        snapshot, data = save_snapshot(view, self.root / "data/snapshots")
+        snapshot_id, frozen, checked = replay(snapshot)
+        if checked != data:
+            raise ResearchError("Saved selection did not reproduce.")
+
+        result_id = uuid4().hex
+        output = self.root / "exports" / f"app-{sid}-{result_id}"
+        run = dict(
+            schema_version=4,
+            series_id=sid,
+            command=f"app-{mode}",
+            evidence_kind=payload["evidence_kind"],
+            question="Inspect selected series, dates, vintage and calculation.",
+            snapshot_id=snapshot_id,
+            snapshot_file=str(snapshot.resolve()),
+            normalized_sha256=frozen["normalized_sha256"],
+            started_at=utc_now(),
+            runtime_versions=_runtime_versions(),
+            source_sha256=code_identity()["source_sha256"],
+            query=data["query"],
+            selected_vintages=data["selected_vintages"],
+            observations=len(data["observations"]),
+            replay_network_access=False,
+            selection=view["view"],
+            data_origin=mode,
+        )
+        if data.get("schema_version") == 3:
+            run.update(
+                analysis=data["analysis"],
+                source_query=data["source_query"],
+                source_observations=len(data["source_observations"]),
+                derived_observations=len(data["derived_observations"]),
+                derived_sha256=data["derived_sha256"],
+            )
+
+        export_outputs(data, run, output, render=self.render)
+        rows = selected_rows(data)
+        meta = data["metadata"][chosen[0]]
+        spec = definitions(sid).get(calc)
+        missing = sum(r["value"] is None for r in rows)
+        insufficient = sum(r.get("status") == "insufficient_history" for r in rows)
+        notes = []
+        if missing:
+            notes.append(f"{missing} missing values remain blank; chart lines break at gaps.")
+        if insufficient:
+            notes.append(
+                f"{insufficient} calculations lack preceding observations in this snapshot. "
+                "Fetch fresh data explicitly to retrieve the required history."
+            )
+
+        saved_run_id = digest((output / "snapshot.json").relative_to(self.root).as_posix().encode())[:24]
+        concept_group = next((item.get("concept_group") for item in indicators() if item["id"] == sid), None)
+        result = dict(
+            id=result_id,
+            saved_run_id=saved_run_id,
+            concept_group=concept_group,
+            measure_kind=meta.get("measure_kind", "native level"),
+            series_id=sid,
+            title=meta["title"],
+            calculation=calc,
+            label=spec["label"] if spec else meta.get("display_label", "Original level"),
+            units=spec["units"] if spec else meta["units"],
+            frequency=meta["frequency"],
+            seasonal_adjustment=meta["seasonal_adjustment"],
+            annual_rate_convention=(
+                spec["annual_rate_convention"] if calc == "qoq_annualized_pct" else meta.get("annual_rate_convention")
+            ),
+            vintage=chosen[0],
+            start=start,
+            end=end,
+            origin=mode,
+            retrieved_at=sorted({r["retrieved_at"] for r in data["observations"]}),
+            rows=rows,
+            learning=learning_records(data),
+            definition=series_definition(sid),
+            svg=chart_svg(data),
+            explanation=(
+                f"{spec['formula']}; lag {spec['lag_periods']} native periods. "
+                "Each vintage is calculated independently. Missing required inputs stay missing."
+                if spec
+                else "Original published source observations. No calculation or frequency conversion."
+            ),
+            methodology_url=spec["methodology_url"] if spec else meta["source_url"],
+            source_url=meta["source_url"],
+            source_agency=meta["source_agency"],
+            notes=notes,
+            details=dict(
+                snapshot_id=snapshot_id,
+                parent_snapshot_id=parent_id,
+                output_folder=output.relative_to(self.root).as_posix(),
+                selection=view["view"],
+                methods=data["methods"],
+                metadata=meta,
+                publication_timestamp=None,
+            ),
+            downloads=dict(excel=f"/download/{result_id}/excel", csv=f"/download/{result_id}/csv"),
+        )
+        for field in ("population", "group_scheme", "group_label", "group_reference"):
+            if meta.get(field):
+                result[field] = meta[field]
+        result["comparison_measure_key"] = list(measure_key(result))
+        atomic_write_bytes(output / "app-selection.json", canonical(result))
+        self.results[result_id] = output
+        self.runs[saved_run_id] = output / "snapshot.json"
+        return result
+
+    def analyze_provider(self, request: dict) -> dict:
+        """Analyze direct BLS, BEA, Census, or NY Fed series from live API or saved snapshot."""
+        sid = request["series_id"]
+        start = request.get("start")
+        end = request.get("end")
+
+        if sid in nyfed.PROFILES:
+            connector, provider = nyfed, "NY Fed"
+        elif sid in census.PROFILES:
+            connector, provider = census, "Census"
+        elif sid in bea.PROFILES:
+            connector, provider = bea, "BEA"
+        else:
+            connector, provider = bls, "BLS"
+
+        freq_kw = {"frequency": request.get("source_frequency")} if provider == "BEA" else {}
+        connector.validate_query(sid, start, end, **freq_kw)
+
+        if request.get("calculation", "level") != "level" or request.get("vintage", "snapshot") != "snapshot":
+            raise ResearchError(
+                f"{provider} supports native levels and retrieval snapshots only; historical vintages are unavailable."
+            )
+
+        mode = request.get("mode")
+        if mode == "fresh":
+            if self.offline:
+                raise ResearchError("Offline mode: fresh retrieval is disabled.")
+            env_kw = {"env_file": self.root / ".env"} if provider in ("BEA", "Census") else {}
+            payload = connector.fetch(sid, start, end, self.root / "data", **env_kw, **freq_kw)
+            parent_id = None
+        elif mode == "saved":
+            parent_id, payload, _ = self.source(request.get("run_id"))
+            if payload.get("provider") != provider or payload["series_id"] != sid:
+                raise ResearchError("Saved run belongs to a different provider or series.")
+            expected_freq = payload.get("native_frequency", payload["profile"].get("frequency_short", "Q"))
+            if provider == "BEA" and request.get("source_frequency") and request["source_frequency"] != expected_freq:
+                raise ResearchError(
+                    "Saved BEA run has a different native frequency. Choose a matching saved run or retrieve fresh data."
+                )
+            payload = deepcopy(payload)
+            payload.pop("normalized_sha256", None)
+            payload["view"] = dict(start=start, end=end)
+            payload["parent_snapshot_id"] = parent_id
+        else:
+            raise ResearchError("Choose saved data or an explicit fresh retrieval.")
+
+        snapshot, data = save_snapshot(payload, self.root / "data/snapshots")
+        snapshot_id, frozen, checked = replay(snapshot)
+        if checked != data:
+            raise ResearchError("Saved selection did not reproduce.")
+
+        result_id = uuid4().hex
+        output = self.root / "exports" / f"app-{sid}-{result_id}"
+        run = dict(
+            schema_version=payload["schema_version"],
+            series_id=sid,
+            provider=provider,
+            command=f"app-{mode}",
+            evidence_kind=payload["evidence_kind"],
+            snapshot_id=snapshot_id,
+            snapshot_file=str(snapshot.resolve()),
+            normalized_sha256=frozen["normalized_sha256"],
+            started_at=utc_now(),
+            source_sha256=code_identity()["source_sha256"],
+            query=data["query"],
+            selected_vintages=[],
+            runtime_versions=_runtime_versions(),
+            observations=len(data["observations"]),
+            data_origin=mode,
+            replay_network_access=False,
+        )
+        export_outputs(data, run, output, render=self.render)
+
+        meta = data["metadata"]["snapshot"]
+        rows = data["observations"]
+        saved_run_id = digest((output / "snapshot.json").relative_to(self.root).as_posix().encode())[:24]
+        concept_group = next((item.get("concept_group") for item in indicators() if item["id"] == sid), None)
+        display_label = (
+            "Source-published calculation"
+            if meta.get("measure_kind") == "source-published calculation"
+            else "Original level"
+        )
+        result = dict(
+            id=result_id,
+            saved_run_id=saved_run_id,
+            concept_group=concept_group,
+            measure_kind=meta.get("measure_kind", "native level"),
+            series_id=sid,
+            provider=provider,
+            title=meta["title"],
+            calculation="level",
+            label=display_label,
+            units=meta["units"],
+            frequency=meta["frequency"],
+            seasonal_adjustment=meta["seasonal_adjustment"],
+            annual_rate_convention=meta.get("annual_rate_convention"),
+            vintage=None,
+            start=start,
+            end=end,
+            origin=mode,
+            retrieved_at=[payload["response"]["retrieved_at"]],
+            rows=rows,
+            learning=learning_records(data),
+            definition=dict(category=meta.get("category", "Labor"), definition=meta["definition"]),
+            svg=chart_svg(data),
+            explanation=meta["definition"],
+            methodology_url=meta["methodology_url"],
+            source_url=meta["source_url"],
+            source_agency=meta["source_agency"],
+            notes=[data["methods"]["vintages"]],
+            details=dict(
+                snapshot_id=snapshot_id,
+                parent_snapshot_id=parent_id,
+                output_folder=output.relative_to(self.root).as_posix(),
+                methods=data["methods"],
+                metadata=meta,
+                publication_timestamp=None,
+            ),
+            downloads=dict(excel=f"/download/{result_id}/excel", csv=f"/download/{result_id}/csv"),
+        )
+        for field in ("population", "group_scheme", "group_label", "group_reference"):
+            if meta.get(field):
+                result[field] = meta[field]
+        result["comparison_measure_key"] = list(measure_key(result))
+        atomic_write_bytes(output / "app-selection.json", canonical(result))
+        self.results[result_id] = output
+        self.runs[saved_run_id] = output / "snapshot.json"
+        return result
+
+    analyze_bls = analyze_provider
+
+    def compare(self, request: dict) -> dict:
+        ids = request.get("result_ids")
+        min_count = 1 if "frequency_options" in request else 2
+        if (
+            not isinstance(ids, list)
+            or not (min_count <= len(ids) <= 6)
+            or any(not isinstance(x, str) for x in ids)
+        ):
+            raise ResearchError("Choose 2 to 6 displayed indicators for one graph.")
+        if len(ids) != len(set(ids)) or any(x not in self.results for x in ids):
+            raise ResearchError("A selected result is unavailable. Display the indicators again.")
+
+        results = [json.loads(read_export(self.results[x] / "app-selection.json")) for x in ids]
+        if "frequency_options" in request:
+            from .frequency_comparison import configured_comparison
+            data = configured_comparison(
+                results,
+                request["frequency_options"],
+                request.get("common_frequency", "native"),
+                request.get("partial_periods", False),
+            )
+            data["saved_at"] = utc_now()
+        else:
+            data = comparison_data(
+                results,
+                selected_date=request.get("selected_date"),
+                view=request.get("view", "level"),
+                base_date=request.get("base_date"),
+            )
+
+        if data["view"] in ("indexed", "base_change"):
+            data.update(title="Release indicator comparison", comparison_kind="release_data", saved_at=utc_now())
+
+        bands = (
+            recession_bands(
+                data["rows"][0]["observation_date"],
+                data["rows"][-1]["observation_date"],
+                "Quarterly",
+            )
+            if data.get("measure_type")
+            == ("source-published calculation", "BEA real nonresidential investment annualized quarter-over-quarter growth")
+            else []
+        )
+        if (
+            {item["series_id"] for item in data["series"]} == M3_BUSINESS_INVESTMENT
+            and data.get("measure_type") == M3_MOM_KEY
+        ):
+            bands = recession_bands(
+                data["rows"][0]["observation_date"],
+                data["rows"][-1]["observation_date"],
+                "Monthly",
+            )
+            data["saved_at"] = utc_now()
+
+        comparison_id = uuid4().hex
+        output = self.root / "exports" / f"comparison-{comparison_id}"
+        export_comparison(data, output, recession_bands=bands)
+        self.comparisons[comparison_id] = output
+        return dict(
+            id=comparison_id,
+            **data,
+            svg=comparison_svg(data, recession_bands=bands),
+            downloads=dict(
+                excel=f"/download/{comparison_id}/excel",
+                csv=f"/download/{comparison_id}/csv",
+                native_csv=f"/download/{comparison_id}/native-csv" if data.get("native_rows") else None,
+            ),
+        )
+
+    def open_comparison(self, request: dict) -> dict:
+        comparison_id = request.get("comparison_id")
+        if not isinstance(comparison_id, str) or not re.fullmatch(r"[a-f0-9]{32}", comparison_id):
+            raise ResearchError("Choose a saved comparison.")
+        if comparison_id not in self.comparisons:
+            self.catalog()
+        path = self.comparisons.get(comparison_id)
+        if path is None:
+            raise ResearchError("Saved comparison is unavailable.")
+        data = json.loads(read_export(path / "comparison.json"))
+        valid_titles = (
+            "US Durable Goods and Business Capital Investment",
+            "Release indicator comparison",
+            "Frequency and transformation comparison",
+        )
+        if data.get("title") not in valid_titles:
+            raise ResearchError("Saved comparison identity mismatch.")
+        return dict(
+            id=comparison_id,
+            **data,
+            svg=read_export(path / "preview.svg").decode("utf-8"),
+            downloads=dict(
+                excel=f"/download/{comparison_id}/excel",
+                csv=f"/download/{comparison_id}/csv",
+                native_csv=f"/download/{comparison_id}/native-csv" if data.get("native_rows") else None,
+            ),
+        )
+
+    def pair_run(self, run_id: str) -> dict:
+        if run_id not in self.runs:
+            self.catalog()
+        snapshot_id, payload, data = self.source(run_id)
+        if payload.get("evidence_kind") != "live API":
+            raise ResearchError("Only saved live-source runs can be compared.")
+        vintages = sorted(payload["vintages"]) if payload.get("schema_version") not in (5, 6, 7, 8) else ["snapshot"]
+        metadata = data["metadata"]
+        return dict(
+            run_id=run_id,
+            series_id=payload["series_id"],
+            saved_vintages=vintages,
+            unit_choices={v: display_choices(payload["series_id"], metadata[v]["units"]) for v in vintages},
+            start=data["query"]["start"],
+            end=data["query"]["end"],
+            snapshot_id=snapshot_id,
+        )
+
+    def compare_saved_pair(self, request: dict) -> dict:
+        choices = request.get("selections")
+        if not isinstance(choices, list) or len(choices) != 2 or any(not isinstance(c, dict) for c in choices):
+            raise ResearchError("Choose exactly two saved series.")
+        catalog_by_id = {item["id"]: item for item in indicators()}
+        selections = []
+        for choice in choices:
+            run_id, vintage = choice.get("run_id"), choice.get("vintage")
+            if not isinstance(run_id, str) or not isinstance(vintage, str):
+                raise ResearchError("Choose a saved run and its saved vintage for each series.")
+            if run_id not in self.runs:
+                self.catalog()
+            snapshot_id, payload, data = self.source(run_id)
+            sid = payload["series_id"]
+            if payload.get("evidence_kind") != "live API" or not catalog_by_id.get(sid, {}).get("analysis_supported"):
+                raise ResearchError("Choose a supported saved live-source series.")
+            if payload.get("schema_version") in (5, 6, 7, 8):
+                if vintage != "snapshot":
+                    raise ResearchError("This provider has retrieval snapshots, not historical vintages.")
+                meta = data["metadata"]["snapshot"]
+                chosen = data
+                vintage_date = None
+                vintage_kind = "retrieval snapshot (no historical vintage)"
+            else:
+                if vintage not in payload["vintages"]:
+                    raise ResearchError("This vintage has no saved observations; choose a retrieved vintage.")
+                view = selection_payload(
+                    payload,
+                    snapshot_id,
+                    payload["query"]["start"],
+                    payload["query"]["end"],
+                    vintage,
+                    "level",
+                )
+                chosen = normalize_view(view)
+                meta = chosen["metadata"][vintage]
+                vintage_date = vintage
+                vintage_kind = "ALFRED series change date"
+            selections.append(
+                dict(
+                    series_id=sid,
+                    title=meta["title"],
+                    units=meta["units"],
+                    frequency=meta["frequency"],
+                    concept_group=catalog_by_id[sid].get("concept_group"),
+                    measure_kind=meta.get("measure_kind", "native level"),
+                    seasonal_adjustment=meta.get("seasonal_adjustment"),
+                    annual_rate_convention=meta.get("annual_rate_convention"),
+                    vintage=vintage_date,
+                    vintage_kind=vintage_kind,
+                    snapshot_id=snapshot_id,
+                    retrieved_at=sorted({row["retrieved_at"] for row in chosen["observations"]}),
+                    source_agency=meta["source_agency"],
+                    source_url=meta["source_url"],
+                    saved_start=chosen["query"]["start"],
+                    saved_end=chosen["query"]["end"],
+                    rows=chosen["observations"],
+                )
+            )
+        if not isinstance(request.get("show_recessions", False), bool):
+            raise ResearchError("Recession overlay selection must be true or false.")
+        return saved_pair_data(
+            selections,
+            request.get("start"),
+            request.get("end"),
+            request.get("base_date"),
+            request.get("show_recessions", False),
+            request.get("conversion_methods"),
+            request.get("display_units"),
+        )
+
+    def submit(self, function, request: dict) -> dict:
+        job_id = uuid4().hex
+        self.jobs[job_id] = dict(status="working")
+
+        def work():
+            try:
+                self.jobs[job_id] = dict(status="complete", result=function(request))
+            except ResearchError as exc:
+                self.jobs[job_id] = dict(status="failed", message=str(exc))
+            except Exception:
+                self.jobs[job_id] = dict(
+                    status="failed",
+                    message=(
+                        "Local processing failed. Verify the selected inputs and local setup; "
+                        "existing snapshots and exports are preserved."
+                    ),
+                )
+
+        self.executor.submit(work)
+        return dict(job_id=job_id)
+
+
+class ResearchHTTPServer(ThreadingHTTPServer):
+    """Exclusive-port loopback server preventing dual-listener collisions on Windows."""
+
+    allow_reuse_address = os.name != "nt"
+    allow_reuse_port = False
+
+    def server_bind(self):
+        if os.name == "nt":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+STATIC_ROUTES = {
+    "/": "index.html",
+    "/index.html": "index.html",
+    "/app.js": "app.js",
+    "/app.css": "app.css",
+    "/presentation.js": "presentation.js",
+    "/frequency.html": "frequency.html",
+    "/frequency.js": "frequency.js",
+    "/frequency-controls.js": "frequency-controls.js",
+    "/calendar.html": "calendar.html",
+    "/calendar.js": "calendar.js",
+    "/release-data.html": "release-data.html",
+    "/release-data.js": "release-data.js",
+    "/revisions.html": "revisions.html",
+    "/revisions.js": "revisions.js",
+    "/saved-pair.html": "saved-pair.html",
+    "/saved-pair.js": "saved-pair.js",
+}
+
+CONTENT_TYPES = {
+    "html": "text/html; charset=utf-8",
+    "js": "text/javascript; charset=utf-8",
+    "css": "text/css; charset=utf-8",
+}
+
+
+def server_for(app: ResearchApp, port: int = 8765) -> ResearchHTTPServer:
+    assets = ROOT / "apps/local"
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass  # Suppress default stderr logging to prevent accidental URL/header leakage.
+
+        def allowed(self, post: bool = False) -> bool:
+            hosts = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
+            origin = self.headers.get("Origin")
+            return (
+                self.headers.get("Host") in hosts
+                and (origin is None or origin in {f"http://{h}" for h in hosts})
+                and self.headers.get("Sec-Fetch-Site") not in ("cross-site",)
+                and (not post or secrets.compare_digest(self.headers.get("X-Research-Token", ""), app.token))
+            )
+
+        def send(self, value, content_type: str = "application/json", status: int = 200, filename: str | None = None):
+            body = canonical(value) if isinstance(value, (dict, list)) else value
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+                "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+            )
+            if filename:
+                self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except ConnectionError:
+                pass
+
+        def do_GET(self):
+            if not self.allowed():
+                return self.send({"message": "Local requests only."}, status=403)
+            path = urlsplit(self.path).path
+
+            if path == "/api/catalog":
+                return self.send(app.catalog())
+            if path == "/api/calendar":
+                return self.send(calendar_payload(app.root, [s["id"] for s in indicators()]))
+            if path == "/api/revisions":
+                try:
+                    return self.send(latest_gdpc1_revision(app.root))
+                except ResearchError as exc:
+                    return self.send({"message": str(exc)}, status=404)
+
+            pair_run = re.fullmatch(r"/api/pair-run/([a-f0-9]{24})", path)
+            if pair_run:
+                try:
+                    return self.send(app.pair_run(pair_run[1]))
+                except ResearchError as exc:
+                    return self.send({"message": str(exc)}, status=404)
+
+            if path.startswith("/api/jobs/"):
+                job_id = path.rsplit("/", 1)[1]
+                return self.send(app.jobs.get(job_id, {"status": "failed", "message": "Unknown operation."}))
+
+            match = re.fullmatch(r"/download/([a-f0-9]{32})/(excel|csv|native-csv)", path)
+            if match:
+                comparison = app.comparisons.get(match[1])
+                if comparison:
+                    name = (
+                        "comparison.xlsx"
+                        if match[2] == "excel"
+                        else "comparison-native.csv"
+                        if match[2] == "native-csv"
+                        else "comparison.csv"
+                    )
+                    mime = (
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        if match[2] == "excel"
+                        else "text/csv; charset=utf-8"
+                    )
+                    try:
+                        return self.send(read_export(comparison / name), mime, filename=name)
+                    except ResearchError as exc:
+                        return self.send({"message": str(exc)}, status=503)
+
+                output = app.results.get(match[1])
+                if output:
+                    if match[2] == "native-csv":
+                        return self.send({"message": "Native comparison CSV is unavailable."}, status=404)
+                    try:
+                        data = json.loads(read_export(output / "normalized.json"))
+                        name = (
+                            f"{data['series_id']}.xlsx"
+                            if match[2] == "excel"
+                            else "derived.csv"
+                            if data.get("schema_version") == 3
+                            else "observations.csv"
+                        )
+                        mime = (
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            if match[2] == "excel"
+                            else "text/csv; charset=utf-8"
+                        )
+                        download_name = f"{data['series_id']}-{match[2]}{Path(name).suffix}"
+                        return self.send(read_export(output / name), mime, filename=download_name)
+                    except ResearchError as exc:
+                        return self.send({"message": str(exc)}, status=503)
+
+            if path in STATIC_ROUTES:
+                name = STATIC_ROUTES[path]
+                ext = name.rsplit(".", 1)[1]
+                return self.send((assets / name).read_bytes(), CONTENT_TYPES[ext])
+
+            self.send({"message": "Not found."}, status=404)
+
+        def do_POST(self):
+            if not self.allowed(True):
+                return self.send({"message": "Local request authorization failed."}, status=403)
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not (0 < length <= 16384) or self.headers.get("Content-Type") != "application/json":
+                    raise ValueError("Invalid payload length or content type.")
+                body = json.loads(self.rfile.read(length))
+                if not isinstance(body, dict):
+                    raise ValueError("Payload must be a JSON object.")
+
+                if self.path == "/api/open":
+                    return self.send(app.submit(lambda b: app.describe(b.get("run_id")), body))
+                if self.path == "/api/analyze":
+                    return self.send(app.submit(app.analyze, body))
+                if self.path == "/api/compare":
+                    return self.send(app.submit(app.compare, body))
+                if self.path == "/api/comparison/open":
+                    return self.send(app.submit(app.open_comparison, body))
+                if self.path == "/api/saved-pair":
+                    return self.send(app.submit(app.compare_saved_pair, body))
+                if self.path == "/api/vintages":
+                    return self.send(app.submit(lambda b: app.fresh_dates(b.get("series_id")), body))
+                if self.path == "/api/revisions/refresh":
+                    return self.send(app.submit(app.refresh_gdp_revision, body))
+            except (ValueError, TypeError):
+                return self.send({"message": "Invalid request."}, status=400)
+            self.send({"message": "Not found."}, status=404)
+
+    return ResearchHTTPServer(("127.0.0.1", port), Handler)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765, help="Localhost port (default: 8765)")
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Disable live network retrieval and use saved/bundled snapshots only",
+    )
+    parser.add_argument("--render-workbook", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    app = ResearchApp(offline=args.offline, render=args.render_workbook)
+    try:
+        with server_for(app, args.port) as server:
+            print(
+                f"U.S. Macroeconomic Research Platform: http://127.0.0.1:{server.server_port} (Ctrl+C to stop)",
+                flush=True,
+            )
+            server.serve_forever()
+    except KeyboardInterrupt:
+        print("Local server stopped.", flush=True)
+    except OSError:
+        print(
+            f"Cannot bind to port {args.port}. Stop any running instance or specify --port <PORT>.",
+            flush=True,
+        )
+        return 2
+    finally:
+        app.executor.shutdown(wait=True)
+    return 0
