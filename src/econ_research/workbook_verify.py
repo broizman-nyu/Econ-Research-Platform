@@ -45,7 +45,6 @@ def verify_series_export(folder: Path, against: Path | None = None) -> dict:
         "Available vintages",
         "Methods and run",
     ] + (["Source history", "Derived observations"] if transformed else [])
-    assert wb.sheetnames == expected_sheets
 
     current = (
         chart_rows(data)
@@ -62,6 +61,22 @@ def verify_series_export(folder: Path, against: Path | None = None) -> dict:
                 expected,
             )
 
+    if not transformed and current:
+        from .statistics_profiles import summaries
+        meta = data["metadata"][data["selected_vintages"][-1]]
+        metrics = summaries(dict(series_id=data["series_id"], frequency=meta["frequency"],
+                                 units=meta["units"], calculation="level", rows=current))
+        if metrics:
+            expected_sheets.append("Economic summary")
+            summary = wb["Economic summary"]
+            assert summary.max_row == 4 + len(metrics)
+            for index, metric in enumerate(metrics, 5):
+                assert summary.cell(index, 1).value == metric["label"]
+                numeric(summary.cell(index, 2).value, metric["value"])
+                assert summary.cell(index, 3).value == metric["units"]
+                assert summary.cell(index, 4).value == metric["note"]
+    assert wb.sheetnames == expected_sheets
+
     for i, row in enumerate(current, 5):
         cells = [wb["Chart data"].cell(i, j).value for j in range(1, 4 if native else 5)]
         assert isinstance(cells[0], datetime) and cells[0].date().isoformat() == row["observation_date"]
@@ -77,7 +92,7 @@ def verify_series_export(folder: Path, against: Path | None = None) -> dict:
                     assert formulas["Chart data"].cell(i, j).data_type != "f"
         else:
             numeric(cells[3], row["qoq_annualized_percent"])
-        if not native and i > 5:
+        if not native and i > 5 and row["qoq_annualized_percent"] is not None:
             assert formulas["Chart data"].cell(i, 4).data_type == "f"
 
     for i, row in enumerate(data["observations"], 5):

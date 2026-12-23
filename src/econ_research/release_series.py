@@ -1,5 +1,6 @@
 """Reviewed release headline series using the existing immutable FRED/ALFRED pipeline."""
 import json
+from .resources_path import RESOURCE_ROOT
 from pathlib import Path
 from re import escape
 
@@ -14,7 +15,7 @@ DEFINITIONS = {
     'IEABC': ('BEA', 'U.S. International Transactions', 'International trade', 'Quarterly current-account receipts less payments, including goods, services and income; negative balances are retained. Not annualized.'),
 }
 AGENCIES = {'BLS':'U.S. Bureau of Labor Statistics', 'Census':'U.S. Census Bureau', 'BEA':'U.S. Bureau of Economic Analysis'}
-METADATA = json.loads((Path(__file__).resolve().parents[2]/'metadata/RELEASE_SERIES_METADATA.json').read_text())
+METADATA = json.loads((RESOURCE_ROOT/'metadata/RELEASE_SERIES_METADATA.json').read_text())
 PROFILES = {}
 for sid, (agency, dataset, category, definition) in DEFINITIONS.items():
     meta = METADATA[sid]

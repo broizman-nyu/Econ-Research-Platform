@@ -1,6 +1,7 @@
 """Presentation of verified engine records, without a second economic calculator."""
 from decimal import Decimal, localcontext, ROUND_HALF_EVEN
 import json
+from .resources_path import RESOURCE_ROOT
 from pathlib import Path
 
 from .fred import ResearchError
@@ -13,7 +14,7 @@ _REGISTRY_CACHE: dict[tuple[str, int, int], dict[str, dict]] = {}
 
 
 def _registry_by_id(root: Path | None = None) -> dict[str, dict]:
-    base = root or Path(__file__).resolve().parents[2]
+    base = root or RESOURCE_ROOT
     path = base / 'metadata/SERIES_REGISTRY.json'
     st = path.stat()
     key = (str(path), st.st_mtime_ns, st.st_size)

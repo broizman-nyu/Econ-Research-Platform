@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from datetime import date
 import json
+from .resources_path import RESOURCE_ROOT
 from pathlib import Path
 
 
-CHRONOLOGY = json.loads((Path(__file__).resolve().parents[2] / 'metadata' / 'US_RECESSIONS.json').read_text(encoding='utf-8'))
+CHRONOLOGY = json.loads((RESOURCE_ROOT / 'metadata' / 'US_RECESSIONS.json').read_text(encoding='utf-8'))
 
 
 def _month_number(text: str) -> int:

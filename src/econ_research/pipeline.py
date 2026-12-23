@@ -7,6 +7,7 @@ import platform
 import sys
 import time
 from datetime import date
+from .resources_path import RESOURCE_ROOT
 from pathlib import Path
 
 import openpyxl
@@ -18,7 +19,7 @@ from .outputs import export_outputs
 from .storage import replay, save_snapshot
 from .transformations import history_start, select_transformations, make_analysis_payload
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = RESOURCE_ROOT
 
 
 def code_identity() -> dict:

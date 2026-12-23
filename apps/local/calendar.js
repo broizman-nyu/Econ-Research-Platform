@@ -208,7 +208,7 @@ function showStatus(payload) {
     ? `Automatic checks every ${hours === 1 ? "hour" : hours + " hours"} while the app is running`
     : "Automatic checks off";
   const last = checks.map((check) => check.attempted).sort().pop();
-  $("scheduleStatus").textContent = mode + (last
+  $("scheduleStatus").textContent = mode + " · Schedule dates do not confirm publication" + (last
     ? " \u00b7 Last check " + ResearchPresentation.timestamp(last)
     : " \u00b7 Showing the bundled schedule");
   const labels = {

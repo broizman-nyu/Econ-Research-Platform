@@ -23,6 +23,7 @@ window.FrequencyControls = (() => {
     log: "Natural logarithm",
     rolling_average: "Rolling average",
     rolling_std: "Rolling standard deviation (sample)",
+    bp_change: "Basis-point change (bp)",
     pp_change: "Percentage-point change (pp)",
   };
 
@@ -149,7 +150,8 @@ window.FrequencyControls = (() => {
             (t.startsWith("mom_") && targetFreq !== "M") ||
             (t.startsWith("qoq_") && targetFreq !== "Q") ||
             (t === "yoy_pct" && !["M", "Q", "A"].includes(targetFreq)) ||
-            (t === "pp_change" && !/percent|^rate$/i.test(entry.units))
+            (t === "bp_change" && !["GS2","GS10","FEDFUNDS","MORTGAGE30US","TERMCBCCALLNS","TERMCBCCINTNS"].includes(entry.id || entry.series_id)) ||
+        (t === "pp_change" && !/percent|^rate$/i.test(entry.units))
         );
       }
       if (fields.transformation.selectedOptions[0]?.disabled) {

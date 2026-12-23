@@ -7,6 +7,7 @@ from .comparison import COLORS
 from .fred import ResearchError
 from .series_math import convert_frequency, transform_rows, measurement_metadata, frequency_code, FREQUENCIES
 import json
+from .resources_path import RESOURCE_ROOT
 from pathlib import Path
 
 
@@ -16,7 +17,7 @@ def configured_comparison(results, options, common_frequency='native', partial_p
     if not isinstance(partial_periods,bool):raise ResearchError('Partial-period selection must be true or false.')
     if len({r['series_id'] for r in results}) != len(results): raise ResearchError('Choose each indicator once.')
     series=[]; dates=set(); lookups={}
-    registry={r['identifier']:r for r in json.loads((Path(__file__).resolve().parents[2]/'metadata/SERIES_REGISTRY.json').read_bytes())['records']}
+    registry={r['identifier']:r for r in json.loads((RESOURCE_ROOT/'metadata/SERIES_REGISTRY.json').read_bytes())['records']}
     for result, option in zip(results, options):
         if result.get('calculation','level')!='level':
             raise ResearchError('Start with Original level; conversion must precede transformation.')
@@ -26,6 +27,7 @@ def configured_comparison(results, options, common_frequency='native', partial_p
         for field in ('indicator_type','default_aggregation_method','already_percentage_change','observation_calendar'):
             if field in registry.get(result['series_id'],{}):meta[field]=registry[result['series_id']][field]
         meta.update({k:result[k] for k in ('indicator_type','default_aggregation_method','already_percentage_change') if k in result})
+        meta['identifier'] = result['series_id']
         source=frequency_code(result['frequency'])
         requested=option.get('source_frequency',source)
         if frequency_code(requested)!=source:
@@ -55,7 +57,7 @@ def configured_comparison(results, options, common_frequency='native', partial_p
                        'display_frequency':FREQUENCIES[target],'transformation':transformation,'units':units,'transformed_units':units,
                        'axis':axis,'aggregation':rows[0].get('aggregation_method','native') if rows else 'native','options':deepcopy(option),
                        'snapshot_id':result['details']['snapshot_id'],'color':COLORS[len(series)]})
-        if transformation in ('pct_change','mom_pct','qoq_pct','yoy_pct','mom_annualized_pct','qoq_annualized_pct','pp_change','index','log'):
+        if transformation in ('pct_change','mom_pct','qoq_pct','yoy_pct','mom_annualized_pct','qoq_annualized_pct','pp_change','bp_change','index','log'):
             convention=('annualized monthly growth' if transformation=='mom_annualized_pct' else 'annualized quarterly growth' if transformation=='qoq_annualized_pct' else 'not annualized')
             series[-1].update(input_annualization_status=series[-1]['annualization_status'],annualization_status=convention,annual_rate_convention=convention)
     rows=[]
@@ -85,6 +87,9 @@ def configured_svg(data):
         if not values: continue
         lo,hi=min(values),max(values);pad=max((hi-lo)*.1,abs(hi)*.005,.01);lo-=pad;hi+=pad
         scales[axis]=(lo,hi)
+        if lo < 0 < hi and axis == "primary":
+            zero = 440 + lo / (hi-lo)*320
+            out.append(f'<line x1="108" x2="1085" y1="{zero}" y2="{zero}" stroke="#718394"/>')
         label(15 if axis=='primary' else 850,82,axis+': '+members[0]['units'])
         for i in range(5):
             value=lo+(hi-lo)*i/4;y=440-i*320/4
@@ -96,7 +101,10 @@ def configured_svg(data):
         def flush():
             if segment: out.append(f'<polyline points="{" ".join(segment)}" stroke="{s["color"]}" stroke-width="2.5" fill="none"/>');segment.clear()
         for r in rows:
-            if s['series_id'] not in r['present']: continue
+            if s['series_id'] not in r['present']:
+                if data["common_frequency"] != "native":
+                    flush()
+                continue
             value=r['values'][s['series_id']]
             if value is None: flush();continue
             x=108+(date.fromisoformat(r['observation_date']).toordinal()-first)/max(last-first,1)*977;y=440-(value-lo)/(hi-lo)*320
@@ -106,6 +114,13 @@ def configured_svg(data):
             out.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{5 if preliminary else 3}" fill="{"white" if preliminary else s["color"]}" stroke="{s["color"]}"><title>{html.escape(title)}</title></circle>')
         flush()
         out.append(f'<line x1="108" x2="123" y1="{490+n*23}" y2="{490+n*23}" stroke="{s["color"]}" stroke-width="3"/>')
-        label(130,495+n*23,f'{s["series_id"]}: {s["transformation"]} | {s["units"]} | {s["axis"]}',13,s['color'])
-    label(108,468,rows[0]['observation_date']);label(990,468,rows[-1]['observation_date'])
+        transform = s["transformation"].replace("_", " ")
+        label(130, 495+n*23, f'{s["series_id"]} · {transform} · {s["units"]} · {s["axis"]}', 15, s["color"])
+    for i in range(6):
+        if first == last and i:
+            break
+        tick = date.fromordinal(first + round((last-first) * i / 5))
+        label(88+i*195, 468, tick.isoformat()[:7] if last-first > 365 else tick.isoformat(), 13)
+    if len(scales) > 1:
+        label(375,82,"Independent axes · compare timing, not heights",14)
     out.append('</g></svg>');return '\n'.join(out)

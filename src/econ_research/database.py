@@ -202,6 +202,21 @@ class Database:
                      created_at=r["retrieved"], retrieved_at=[r["retrieved"]], start=r["start"], end=r["end"],
                      calculation="level", bundled=False) for r in rows]
 
+    def revision_pairs(self):
+        """Newest capture per distinct stored pair, retaining its original source history."""
+        with self.connect() as db:
+            rows = db.execute("""
+                SELECT c.run_id, min(o.vintage_date) AS earlier, max(o.vintage_date) AS later
+                FROM captures c JOIN observations o ON c.id = o.capture_id
+                WHERE c.series_id='GDPC1' AND c.vintage_count=2
+                GROUP BY c.id HAVING count(DISTINCT o.vintage_date)=2
+                ORDER BY later DESC, c.latest DESC, c.retrieved DESC, c.start, c.end DESC
+            """)
+            pairs = {}
+            for row in rows:
+                pairs.setdefault((row["earlier"], row["later"]), dict(row))
+            return list(pairs.values())
+
     def latest(self, sid, frequency=None, as_of=None, *, revisions=False):
         """As-of applies to ALFRED dates. Snapshot providers never acquire synthetic vintages."""
         with self.connect() as db:

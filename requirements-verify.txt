@@ -1,0 +1,5 @@
+# Tested with CPython 3.12 on Windows
+defusedxml==0.7.1
+et_xmlfile==2.0.0
+openpyxl==3.1.5
+pypdf==7.4.2

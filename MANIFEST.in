@@ -1,0 +1,2 @@
+include apps/local/*.js apps/local/*.html apps/local/*.css
+include metadata/*.json data/samples/*.json

@@ -12,33 +12,28 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">
-      <span class="brand-mark">US</span>
+      <span class="brand-mark" aria-hidden="true">US</span>
       <span class="brand-text">
-        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
-        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+        <span class="brand-title">Macro Research</span>
+
       </span>
     </a>
     <nav class="top-links" aria-label="Analyst workspaces">
-      <a href="/">Indicator Workbench</a>
-      <a href="/frequency.html">Multi-Frequency Lab</a>
-      <a href="/saved-pair.html">Pair Econometrics</a>
-      <a href="/revisions.html" aria-current="page">Vintage Revisions</a>
-      <a href="/release-data.html">Release Monitor</a>
-      <a href="/calendar.html">Release Calendar</a>
+      <a href="/">Indicators</a>
+      <a href="/frequency.html">Compare</a>
+      <a href="/saved-pair.html">Relationships</a>
+      <a href="/revisions.html" aria-current="page">Revisions</a>
+      <a href="/release-data.html">Release analysis</a>
+      <a href="/calendar.html">Calendar</a>
     </nav>
   </header>
 
   <main class="workspace-page revision-page">
     <section class="page-hero">
-      <div class="eyebrow">ALFRED Real-Time Macroeconomic Vintage Analysis</div>
-      <h1>Real GDP revisions (GDPC1)</h1>
-      <p>
-        Measure how official BEA Real Gross Domestic Product estimates evolved across consecutive ALFRED vintage
-        releases for the exact same reference quarter — isolating statistical data revisions from quarter-over-quarter
-        economic growth.
-      </p>
+      <h1>Real GDP revisions</h1>
       <div class="toolbar-actions mt-14">
-        <button id="refreshRevision" type="button">Query ALFRED for Newer GDP Vintages</button>
+        <label for="vintagePair">Saved vintages</label><select id="vintagePair" class="max-w-280"></select>
+        <button id="refreshRevision" type="button">Check GDP vintages</button>
         <span id="refreshStatus" class="hint" role="status">Displaying verified multi-vintage ALFRED snapshot.</span>
       </div>
     </section>
@@ -46,7 +41,7 @@
     <p id="error" role="alert" hidden></p>
 
     <div id="result" hidden>
-      <div class="kpi-grid">
+      <h2 id="growth"></h2><p id="distribution"></p><div class="eyebrow">Level revisions · billions of chained 2017 dollars</div><div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Vintage Pair Compared</div>
           <div class="kpi-value kpi-value-sm" id="kpiVintages">—</div>
@@ -72,8 +67,8 @@
       <section class="chart-card mb-18">
         <div class="summary-top mb-8">
           <div>
-            <div class="eyebrow">Cross-Quarter Revision Profile</div>
-            <h3 class="mt-2-mb-0">Signed Real GDP Revision by Reference Quarter (Later Vintage minus Earlier Vintage)</h3>
+
+            <h3 class="mt-2-mb-0">Revisions by reference quarter</h3><label for="revisionMeasure">Measure</label><select id="revisionMeasure"><option value="level">Real GDP level</option><option value="growth">Annualized growth (pp)</option></select>
           </div>
           <div class="downloads">
             <button id="revSvgBtn" type="button" class="secondary">SVG</button>
@@ -81,7 +76,7 @@
           </div>
         </div>
         <div id="revisionChart" role="img" aria-label="Signed GDP revision bar chart across quarters"></div>
-        <p class="hint">Click any bar or table row below to inspect exact raw response hashes and retrieval timestamps for that quarter.</p>
+        <p class="hint">Select a bar or observation to inspect its two estimates.</p>
       </section>
 
       <section class="card">
@@ -144,6 +139,9 @@
                 <th class="num-col" id="thLater">Later Vintage</th>
                 <th class="num-col">Signed Revision</th>
                 <th class="num-col">Relative (%)</th>
+                <th class="num-col">Earlier growth (%)</th>
+                <th class="num-col">Later growth (%)</th>
+                <th class="num-col">Growth revision (pp)</th>
                 <th>Status</th>
               </tr>
             </thead>

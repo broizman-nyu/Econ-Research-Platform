@@ -188,7 +188,7 @@ function controls(working) {
     $("fetch").disabled = !canFetchLive;
     $("refresh").disabled = !canFetchLive || SNAPSHOT_PROVIDERS.includes(entry?.provider);
     $("apply").disabled = source ? false : !canFetchLive;
-    $("apply").textContent = source ? "Apply to Loaded Snapshot" : "Analyze Live Series";
+    $("apply").textContent = source ? "Apply changes" : "Analyze Live Series";
     $("open").disabled = !$("saved").value;
     $("openComparison").disabled = !$("savedComparison").value;
     $("showComparison").disabled = comparisonPins.length < 2;
@@ -200,7 +200,7 @@ function controls(working) {
 
 function dirty() {
   if (displayed) {
-    $("origin").textContent = "Parameters modified — click Apply or Fetch Live API Release to refresh";
+    $("origin").textContent = "Settings changed · apply changes or refresh from source";
   }
   $("error").hidden = true;
 }
@@ -412,59 +412,33 @@ async function analyze(mode) {
     );
     renderComparison(converted);
   }
-  status(`Ready · ${result.title} (${result.series_id}) · ${result.rows.length} periods.`);
+  status("");
 }
 
 function updateKpiStrip(r) {
-  const valid = r.rows.filter((row) => row.value !== null && Number.isFinite(row.value));
-  if (!valid.length) {
-    $("kpiLatest").textContent = "No data";
-    $("kpiLatestPeriod").textContent = "—";
-    $("kpiDelta").textContent = "—";
-    $("kpiDeltaSub").textContent = "—";
-    $("kpiMean").textContent = "—";
-    $("kpiSd").textContent = "—";
-    $("kpiRange").textContent = "—";
-    $("kpiObsCount").textContent = "0 observations";
-    return;
-  }
-
-  const latest = valid.at(-1);
-  const prev = valid.length >= 2 ? valid.at(-2) : null;
-  $("kpiLatest").textContent = `${P.number(latest.value, r)}`;
-  $("kpiLatestPeriod").textContent = `${P.period(latest.observation_date, r.frequency)} · ${r.units}`;
-
-  const deltaEl = $("kpiDelta");
-  deltaEl.className = "kpi-value";
-  if (prev) {
-    const diff = latest.value - prev.value;
-    const sign = diff > 0 ? "+" : "";
-    const isRate = /percent|rate|pp/i.test(r.units);
-    deltaEl.textContent = `${sign}${P.number(diff, { ...r, calculation: "change" })} ${isRate ? "pp" : ""}`.trim();
-    deltaEl.classList.add(diff > 0 ? "kpi-pos" : diff < 0 ? "kpi-neg" : "");
-    const pctStr =
-      !isRate && prev.value > 0
-        ? ` (${diff >= 0 ? "+" : ""}${(((latest.value - prev.value) / prev.value) * 100).toFixed(2)}%)`
-        : "";
-    $("kpiDeltaSub").textContent = `vs. ${P.period(prev.observation_date, r.frequency)}${pctStr}`;
-  } else {
-    deltaEl.textContent = "—";
-    $("kpiDeltaSub").textContent = "Single observation";
-  }
-
-  const vals = valid.map((x) => x.value);
-  const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
-  const sd =
-    vals.length >= 2
-      ? Math.sqrt(vals.reduce((acc, v) => acc + (v - mean) ** 2, 0) / (vals.length - 1))
-      : null;
-  $("kpiMean").textContent = P.number(mean, r);
-  $("kpiSd").textContent = sd !== null ? `Sample σ = ${P.number(sd, r)}` : "Sample σ unavailable";
-
-  const minVal = Math.min(...vals);
-  const maxVal = Math.max(...vals);
-  $("kpiRange").textContent = `${P.number(minVal, r)} – ${P.number(maxVal, r)}`;
-  $("kpiObsCount").textContent = `${valid.length} observed (${r.rows.length - valid.length} missing)`;
+  const cards = $("kpiGrid").querySelectorAll(".kpi-card");
+  const metrics = r.statistics || [];
+  const values = r.rows.map(row=>row.value).filter(Number.isFinite);
+  const mean = values.reduce((sum,x)=>sum+x,0)/values.length;
+  const sd = values.length>1 ? Math.sqrt(values.reduce((sum,v)=>sum+(v-mean)**2,0)/(values.length-1)) : null;
+  $("sampleStats").textContent = values.length ?
+    `Displayed sample · mean ${P.number(mean,r)} · sample standard deviation ${sd==null?"—":P.number(sd,r)} · range ${P.number(Math.min(...values),r)} to ${P.number(Math.max(...values),r)} · ${r.units}` : "";
+  cards.forEach((card,i) => {
+    const m = metrics[i];
+    card.hidden = !m;
+    if (!m) return;
+    card.querySelector(".kpi-label").textContent = m.label;
+    const short = ["%", "pp", "bp"].includes(m.units);
+    const digits = short ? 2 : 3;
+    const number = m.value == null ? "—" : m.value.toLocaleString("en-US", {
+      minimumFractionDigits:short ? digits : 0, maximumFractionDigits:digits
+    });
+    card.querySelector(".kpi-value").textContent = number + (short && m.value != null ? " " + m.units : "");
+    card.querySelector(".kpi-sub").textContent = m.note + (short ? "" : " · " + m.units);
+  });
+  $("sampleInfo").textContent = metrics.length ?
+    `Through ${P.period(metrics[0].as_of,r.frequency)} · ${r.rows.filter(row=>row.value!=null).length} of ${r.rows.length} observed` :
+    "No observations in the selected window";
 }
 
 function renderLearning(example, row) {
@@ -681,7 +655,8 @@ function render(r) {
     r.frequency
   )}`;
   $("vintageLabel").textContent = r.vintage ? `Vintage: ${P.date(r.vintage)}` : "Agency snapshot";
-  $("retrieval").textContent = `Retrieved: ${r.retrieved_at.map(P.timestamp).join("; ")}`;
+  const check = catalog.offline ? "Offline · stored data" : r.origin === "fresh" ? "Source queried" : "Saved · latest release unverified";
+  $("retrieval").textContent = `${check} · Retrieved: ${r.retrieved_at.map(P.timestamp).join("; ")}`;
 
   $("explanation").textContent = r.calculation === "level" ? r.definition.definition : r.explanation;
   $("caveat").textContent =
@@ -706,8 +681,8 @@ function render(r) {
   $("excel").href = r.downloads.excel;
   $("csv").href = r.downloads.csv;
   $("downloadSvg").onclick = () =>
-    P.downloadBlob(new Blob([r.svg], { type: "image/svg+xml" }), `${r.series_id}-${r.calculation}.svg`);
-  $("downloadPng").onclick = () => P.exportSvgAsPng(r.svg, `${r.series_id}-${r.calculation}.png`);
+    P.downloadBlob(new Blob([P.figure(r.svg, r)], { type: "image/svg+xml" }), `${r.series_id}-${r.calculation}.svg`);
+  $("downloadPng").onclick = () => P.exportSvgAsPng(P.figure(r.svg, r), `${r.series_id}-${r.calculation}.png`);
 
   $("rowCount").textContent = `(${r.rows.length} periods)`;
   $("valueHeader").textContent = r.units;
@@ -1132,8 +1107,8 @@ function renderComparison(r) {
   if (r.downloads.native_csv) $("comparisonNativeCsv").href = r.downloads.native_csv;
 
   $("comparisonSvgBtn").onclick = () =>
-    P.downloadBlob(new Blob([r.svg], { type: "image/svg+xml" }), "macro-overlay.svg");
-  $("comparisonPngBtn").onclick = () => P.exportSvgAsPng(r.svg, "macro-overlay.png");
+    P.downloadBlob(new Blob([P.figure(r.svg, r)], { type: "image/svg+xml" }), "macro-overlay.svg");
+  $("comparisonPngBtn").onclick = () => P.exportSvgAsPng(P.figure(r.svg, r), "macro-overlay.png");
 
   const svg = new DOMParser().parseFromString(r.svg, "image/svg+xml").documentElement;
   svg.removeAttribute("height");

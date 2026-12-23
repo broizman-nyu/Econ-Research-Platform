@@ -5,10 +5,11 @@ The identity manifest records metadata verified against FRED's series endpoint o
 and seasonal adjustment; source observations are never transformed on retrieval.
 """
 import json
+from .resources_path import RESOURCE_ROOT
 from pathlib import Path
 from re import escape
 
-MANIFEST = Path(__file__).resolve().parents[2] / 'metadata/CONSUMER_EXHIBIT_FRED.json'
+MANIFEST = RESOURCE_ROOT / 'metadata/CONSUMER_EXHIBIT_FRED.json'
 RECORDS = json.loads(MANIFEST.read_text(encoding='utf-8'))['records']
 PROFILES = {}
 
