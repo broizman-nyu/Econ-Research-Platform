@@ -138,14 +138,20 @@ async function renderNormalizedGraph() {
     });
     const svg = new DOMParser().parseFromString(r.svg, "image/svg+xml").documentElement;
     svg.removeAttribute("height");
+    $("relativeTitle").textContent = r.units;
+    svg.querySelectorAll("text").forEach(node=>{
+      if (Number(node.getAttribute("y")) < 90) node.remove();
+    });
+    svg.setAttribute("viewBox", `0 90 1200 ${442+22*r.series.length}`);
     $("chart").replaceChildren(svg);
+    $("rateWarning").hidden = !results.some(x => /percent|^rate$/i.test(x.units));
     $("note").textContent = r.note;
     $("csv").href = r.downloads.csv;
     $("excel").href = r.downloads.excel;
     $("native").href = r.downloads.native_csv;
     $("downloadSvg").onclick = () =>
-      P.downloadBlob(new Blob([r.svg], { type: "image/svg+xml" }), "release-comparison.svg");
-    $("downloadPng").onclick = () => P.exportSvgAsPng(r.svg, "release-comparison.png");
+      P.downloadBlob(new Blob([P.figure(r.svg, r)], { type: "image/svg+xml" }), "release-comparison.svg");
+    $("downloadPng").onclick = () => P.exportSvgAsPng(P.figure(r.svg, r), "release-comparison.png");
 
     const tr = document.createElement("tr");
     for (const text of ["Observation Date", ...r.series.map((s) => `${s.series_id} (${r.units})`)]) {
@@ -320,7 +326,8 @@ document.querySelectorAll(".preset-chip[data-bundle]").forEach((btn) => {
         $("status").textContent = "Indicators pre-selected from Release Calendar; load snapshots or query live.";
       }
     } else {
-      ["CPIAUCSL", "PCEPI", "FEDFUNDS"].forEach((sid) => {
+      document.querySelector('[data-bundle="CPIAUCSL,PCEPI"]').classList.add("active");
+      ["CPIAUCSL", "PCEPI"].forEach((sid) => {
         if (catalog.series.some((s) => s.id === sid)) selected.add(sid);
       });
       renderChoices();

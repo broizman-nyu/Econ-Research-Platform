@@ -341,6 +341,12 @@ function render(data) {
       ? "Zero overlapping exact-date pairs in this date window."
       : "Descriptive bivariate sample statistics over exact-date observations (levels correlation/OLS does not establish structural causality).";
 
+  if (scatter.stats) {
+    const [x,y] = data.series;
+    $("scatterMessage").textContent = (scatter.stats.ols ?
+      `Slope in ${y.units} per unit of ${x.series_id} (${x.units}). ` : "") +
+      "Common trends, policy responses, serial dependence and breaks can dominate a levels regression. Check alternative dates or growth rates before interpreting this association. No causal inference.";
+  }
   $("scatterChart").replaceChildren();
   if (scatter.svg) {
     const svg = new DOMParser().parseFromString(scatter.svg, "image/svg+xml").documentElement;

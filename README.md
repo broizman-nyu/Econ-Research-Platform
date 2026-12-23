@@ -2,16 +2,18 @@
 
 An offline-first, vintage-aware U.S. macroeconomic data engineering and analytics workbench integrating **215 national indicators** across five official statistical and central bank sources (**FRED/ALFRED**, **BLS**, **BEA NIPA**, **U.S. Census Bureau**, and the **Federal Reserve Bank of New York**).
 
-Built with a **zero-external-framework Python backend** (`src/econ_research/` + `openpyxl`) and a **zero-build vanilla ES6 browser workbench** (`apps/local/`), the app queries a local SQLite database, keeps SHA-256 evidence, and generates Excel workbooks on download.
+The application runs locally using Python, SQLite and a browser. The public demonstration includes **eight sample series and one two-vintage GDP comparison**. The catalog covers 215 supported identifiers. Additional observations require locally saved captures or configured providers. A retrieval date does not establish that the data include the latest release.
+
+See [Research conventions and verification](docs/RESEARCH.md) for calculation definitions, workspace behavior and installation checks.
 
 ---
 
 ## Key Capabilities
 
-- **Multi-Agency U.S. Coverage (215 Series)**: Unified connectors and validated measurement schemas spanning national accounts (BEA NIPA), labor markets & prices (BLS), housing & manufacturing surveys (U.S. Census EITS/M3), household credit panels (NY Fed HHDC), and monetary/financial series (FRED/ALFRED).
-- **Real-Time ALFRED Vintage & Revision Tracking**: Inspect historical series as they existed on specific release dates and quantify BEA Real GDP (`GDPC1`) revisions for identical reference quarters using exact `Decimal` arithmetic.
+- **Multi-Agency U.S. Coverage (215 supported identifiers)**: Unified connectors and validated measurement schemas spanning national accounts (BEA NIPA), labor markets & prices (BLS), housing & manufacturing surveys (U.S. Census EITS/M3), household credit panels (NY Fed HHDC), and monetary/financial series (FRED/ALFRED).
+- **Saved ALFRED Vintage & Revision Tracking**: Inspect historical series as they existed on specific release dates and quantify BEA Real GDP (`GDPC1`) revisions for identical reference quarters using exact `Decimal` arithmetic.
 - **Measurement Type-Safety**: Enforces dimensional, seasonal-adjustment, annualization (`SAAR` vs. non-annualized), and population compatibility across multi-series comparisons — preventing common macroeconomic errors such as double-differencing growth rates, summing non-additive chained dollars, or bridging missing periods with silent interpolation.
-- **Cryptographic Reproducibility & Offline Replay**: The database preserves verified native rows and source evidence. Portable JSON snapshots remain available for replay. Bundled public-domain U.S. baseline snapshots (`data/samples/`) allow every workspace to run immediately out of the box with zero configuration or network access.
+- **Source evidence and offline replay**: The database preserves verified native rows and source evidence. Portable JSON snapshots remain available for replay. Bundled U.S. baseline snapshots (`data/samples/`) allow every workspace to run immediately out of the box with zero configuration or network access.
 - **Pure-Python Excel & Vector Exports**: Generates multi-sheet `.xlsx` workbooks with embedded native Excel `LineChart` objects, formula-injection guards, provenance ledgers, CSVs, and high-resolution PNG/SVG figures.
 
 ---
@@ -20,12 +22,12 @@ Built with a **zero-external-framework Python backend** (`src/econ_research/` + 
 
 | Workspace | Route | Purpose |
 | --- | --- | --- |
-| **Indicator Workbench** | `/` | Search 215 U.S. indicators, switch real-time ALFRED vintages, inspect executive KPI strips, audit observation-level math, pin multi-series overlays, and export `.xlsx` / CSV / SVG / PNG. |
-| **Multi-Frequency Lab** | `/frequency.html` | Align mixed-cadence indicators (Daily, Weekly, Monthly, Quarterly, Annual) onto a common calendar frequency with explicit aggregation rules and dual Y-axes. |
-| **Pair Econometrics** | `/saved-pair.html` | Bivariate alignment with NBER Business Cycle recession shading, exact-date scatterplots, descriptive Pearson $r$ & OLS diagnostics ($\hat{\beta}_1, \hat{\beta}_0, R^2$, residual $\sigma$), common-base indexing (`Base = 100`), and monthly-to-quarterly conversion. |
-| **Vintage Revisions** | `/revisions.html` | Cross-quarter signed GDP revision bar chart, summary statistics, and cryptographic response-hash provenance across ALFRED releases. |
-| **Release Monitor** | `/release-data.html` | Batch-load 1–6 U.S. national statistical releases and compare normalized post-release trajectories from a shared base date. |
-| **Release Calendar** | `/calendar.html` | Verified U.S. federal statistical release schedule (BLS, BEA, Census) with Eastern Time offsets, publication badges, and one-click drill-through. |
+| **Indicators** | `/` | Search 215 U.S. indicators, switch stored ALFRED vintages, inspect series-specific statistics, audit observation-level math, pin multi-series overlays, and export `.xlsx` / CSV / SVG / PNG. |
+| **Compare** | `/frequency.html` | Align mixed-cadence indicators (Daily, Weekly, Monthly, Quarterly, Annual) onto a common calendar frequency with explicit aggregation rules and dual Y-axes. |
+| **Relationships** | `/saved-pair.html` | Bivariate alignment with NBER Business Cycle recession shading, exact-date scatterplots, descriptive Pearson $r$ & OLS diagnostics ($\hat{\beta}_1, \hat{\beta}_0, R^2$, residual $\sigma$), common-base indexing (`Base = 100`), and monthly-to-quarterly conversion. |
+| **Revisions** | `/revisions.html` | Cross-quarter signed GDP revision bar chart, summary statistics, and cryptographic response-hash provenance across ALFRED releases. |
+| **Release analysis** | `/release-data.html` | Batch-load 1–6 U.S. national statistical releases and compare normalized post-release trajectories from a shared base date. |
+| **Calendar** | `/calendar.html` | Verified U.S. federal statistical release schedule (BLS, BEA, Census) with Eastern Time offsets, publication badges, and one-click drill-through. |
 
 ---
 
@@ -38,12 +40,14 @@ Built with a **zero-external-framework Python backend** (`src/econ_research/` + 
 ```bash
 git clone https://github.com/broizman-nyu/Econ-Research-Platform.git
 cd Econ-Research-Platform
-pip install .
-econ-research
+python -m pip install .
+econ-research --offline
 ```
+Installed copies keep working files in a sibling folder named after the database with a `.workspace` suffix. Use that folder for optional provider configuration. The Windows source launcher continues to use the checkout and existing database. To use live refresh, omit `--offline`.
+
 *(Or run `python -P scripts/local_app.py` directly without installing; as with any repository, review third-party clones before running `pip install` or batch launchers.)*
 
-The Windows launcher opens your browser automatically. For a terminal launch, open the authenticated URL printed in the console. The app tries port 8765 first and automatically picks a free local port if needed. An explicit `--port` fixes the port, and `--port 0` always requests an available one. The browser stores the 256-bit session token in `sessionStorage`, scrubs `#token` from the address bar, and unlocks all six workspaces immediately out of the box using the bundled public-domain U.S. baseline snapshots in `data/samples/`.
+The Windows launcher opens your browser automatically. For a terminal launch, open the authenticated URL printed in the console. The app tries port 8765 first and automatically picks a free local port if needed. An explicit `--port` fixes the port, and `--port 0` always requests an available one. The browser stores the 256-bit session token in `sessionStorage`, scrubs `#token` from the address bar, and unlocks all six workspaces immediately out of the box using the bundled U.S. baseline snapshots in `data/samples/`.
 
 ### 2. Local database and automatic updates
 
@@ -51,7 +55,7 @@ On Windows, double-click **Launch Research App.cmd**. The console prints the dat
 
 The server starts a background check for due series on launch and every six hours while open. BLS series checks run at most once per day automatically. Only configured providers run. The workbench shows progress and offers to reload when the database changes, so a chart under review keeps its original vintage. For FRED series, **Find a stored vintage by date** opens the most recent locally stored ALFRED vintage on or before the requested date. The release calendar shows local coverage beside each mapped indicator.
 
-**Release Calendar** checks the public BEA, Census and BLS schedules on the same six-hour cycle, including at startup when due. No API keys are required for calendar checks. The page opens to the current Eastern month and checks SQLite every minute for changes, preserving your selections. Use **All Verified Dates** to see the full saved schedule. The banner shows the last check and any source issues. If BLS is unavailable, the app keeps saved BLS details and uses the federal annual calendar for key dates in years without a detailed BLS schedule. Missing times stay blank or display as *Time not listed*. A scheduled date alone cannot confirm publication.
+**Calendar** checks the public BEA, Census and BLS schedules on the same six-hour cycle, including at startup when due. No API keys are required for calendar checks. The page opens to the current Eastern month and checks SQLite every minute for changes, preserving your selections. Use **All Verified Dates** to see the full saved schedule. The banner shows the last check and any source issues. If BLS is unavailable, the app keeps saved BLS details and uses the federal annual calendar for key dates in years without a detailed BLS schedule. Missing times stay blank or display as *Time not listed*. A scheduled date alone cannot confirm publication.
 
 ```powershell
 # Run once without opening the server. Also usable from Windows Task Scheduler.
@@ -117,7 +121,7 @@ python -P scripts/replay_offline.py data/samples/GDPC1.json \
 ```text
 econ-research-platform/
 ├── apps/local/             # Zero-build ES6 analyst workspaces, interactive SVG views, and CSS design system
-├── data/samples/           # Verified public-domain U.S. baseline snapshots (FRED/ALFRED, BLS, BEA)
+├── data/samples/           # Verified U.S. baseline snapshots (FRED/ALFRED, BLS, BEA)
 ├── docs/
 │   ├── ARCHITECTURE.md     # Content-addressed storage, loopback security model, and workbook engine design
 │   └── METHODOLOGY.md      # Time-series formulas, vintage revision math, and frequency conversion rules
@@ -140,7 +144,7 @@ The test suite runs deterministically offline using synthetic fixtures and conte
 python -m unittest discover -s tests -v
 ```
 
-Before committing when local `.env` keys are present, verify that zero credentials appear anywhere in tracked files or `.xlsx` archives:
+Before committing when local `.env` keys are present, scan tracked files for each configured provider key:
 
 ```bash
 python -P scripts/check_privacy.py --env-file .env --provider FRED
@@ -156,4 +160,4 @@ python -P scripts/check_privacy.py --env-file .env --provider FRED
 
 ## License
 
-Released under the [MIT License](LICENSE). Economic data series remain subject to the terms of their respective U.S. originating statistical agencies.
+Released under the [MIT License](LICENSE). The MIT license covers project code. Data, source metadata and snapshots retain their respective provider and originating agency terms. Check permissions and attribution before redistribution, including [FRED terms](https://fred.stlouisfed.org/legal/terms-of-use).

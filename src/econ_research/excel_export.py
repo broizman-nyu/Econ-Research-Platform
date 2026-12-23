@@ -177,6 +177,51 @@ def _inject_cached_formula_values(xlsx_bytes: bytes, sheet_index_1based: int, ca
     return dst_buf.getvalue()
 
 
+def _finish_book(wb):
+    """Preserve the data ranges and formula cache while setting print defaults."""
+    for sheet in wb:
+        sheet.sheet_view.showGridLines = False
+        sheet.sheet_properties.pageSetUpPr.fitToPage = True
+        sheet.sheet_properties.tabColor = "126C74" if sheet.title == "Chart data" else "244863"
+        sheet.page_setup.orientation = "landscape"
+        sheet.page_setup.paperSize = sheet.PAPERSIZE_A4
+        sheet.page_setup.fitToWidth = 1
+        sheet.page_setup.fitToHeight = 0
+        sheet.print_title_rows = "1:4" if sheet.freeze_panes == "A5" else "1:1"
+        sheet.oddFooter.left.text = "U.S. Macro Research  |  &A"
+        sheet.oddFooter.right.text = "&P / &N"
+        if sheet.freeze_panes == "A5":
+            sheet.row_dimensions[2].height = 58
+            sheet.auto_filter.ref = f"A4:{get_column_letter(sheet.max_column)}{sheet.max_row}"
+        for chart in sheet._charts:
+            chart.display_blanks = "gap"
+            chart.x_axis.tickLblSkip = max(1, (sheet.max_row - 4) // 7)
+            chart.x_axis.numFmt = "mmm yy"
+            chart.x_axis.title = None
+            chart.x_axis.tickLblPos = "low"
+            if chart.legend:
+                chart.legend.overlay = False
+            if chart.title:
+                chart.title.overlay = False
+            from openpyxl.chart.axis import ChartLines
+            from openpyxl.chart.shapes import GraphicalProperties
+            from openpyxl.drawing.line import LineProperties
+            chart.y_axis.majorGridlines = ChartLines(
+                spPr=GraphicalProperties(ln=LineProperties(solidFill="D8E2E8", w=8500)))
+            for layer in chart._charts:
+                layer.smooth = False
+                layer.x_axis.delete = False
+                layer.y_axis.delete = False
+                if layer.y_axis.title:
+                    layer.y_axis.title.overlay = False
+                layer.x_axis.auto = False
+                layer.x_axis.tickMarkSkip = chart.x_axis.tickLblSkip
+                layer.y_axis.tickLblPos = "nextTo"
+                layer.y_axis.numFmt = "#,##0.00"
+                for series in layer.series:
+                    series.smooth = False
+
+
 def _attach_series_chart(ws, title: str, units: str, row_count: int, value_col_1based: int = 3) -> None:
     """Embed a clean native Excel LineChart beside the data table without altering cell dimensions."""
     if row_count < 2:
@@ -195,7 +240,7 @@ def _attach_series_chart(ws, title: str, units: str, row_count: int, value_col_1
     chart.add_data(data_ref, titles_from_data=True)
     chart.set_categories(cats_ref)
     if chart.series:
-        chart.series[0].graphicalProperties.line.solidFill = "1D4ED8"
+        chart.series[0].graphicalProperties.line.solidFill = "145783"
         chart.series[0].graphicalProperties.line.width = 25000
     anchor_col = get_column_letter(ws.max_column + 2)
     ws.add_chart(chart, f"{anchor_col}4")
@@ -254,7 +299,12 @@ def build_series_workbook_bytes(data: dict, run: dict, chart_rows: list[dict] | 
             merge_banner_cols=len(headers),
         )
         chart_ws.row_dimensions[4].height = 52
-        _attach_series_chart(chart_ws, f"{latest_meta['title']} ({data['series_id']})", latest_meta["units"], len(rows), 4 if chosen else 3)
+        preview = data["analysis"].get("preview")
+        preview = preview if preview in chosen else (chosen[0] if chosen else None)
+        definition = data["analysis"]["definitions"].get(preview, {})
+        column = 4 + chosen.index(preview) if preview else 3
+        _attach_series_chart(chart_ws, f"{latest_meta['title']} · {definition.get('label', 'Level')}",
+                             definition.get("units", latest_meta["units"]), len(rows), column)
     elif is_native:
         headers = ["Observation date", "Period", "Native source value"]
         rows = [[_parse_iso_datetime(r["observation_date"]), r["period"], r["value"]] for r in current]
@@ -289,7 +339,10 @@ def build_series_workbook_bytes(data: dict, run: dict, chart_rows: list[dict] | 
             date_columns={0},
             number_columns={2: "#,##0.000", 3: "#,##0.000"},
         )
+        _attach_series_chart(chart_ws, "Real GDP (GDPC1)", latest_meta["units"], len(rows))
         for idx in range(1, len(current)):
+            if current[idx]["qoq_annualized_percent"] is None:
+                continue
             excel_row = idx + 5
             coord = f"D{excel_row}"
             chart_ws[coord].value = f'=IF(OR(C{excel_row}="",C{excel_row-1}=""),"",100*((C{excel_row}/C{excel_row-1})^4-1))'
@@ -516,7 +569,21 @@ def build_series_workbook_bytes(data: dict, run: dict, chart_rows: list[dict] | 
         )
         derived_ws.row_dimensions[4].height = 42
 
+    if not is_transformed and current:
+        from .statistics_profiles import summaries
+        stats = summaries(dict(series_id=data["series_id"], frequency=latest_meta.get("frequency", ""),
+                               units=latest_meta["units"], calculation="level", rows=current))
+        if stats:
+            _build_styled_sheet(wb, "Economic summary", latest_meta["title"],
+                                f"{provenance_label} Through {stats[0]['as_of']}. "
+                                f"{latest_meta.get('source_agency', '')} · {latest_vintage or 'retrieval snapshot'}",
+                                ["Statistic", "Value", "Units", "Basis"],
+                                [[m[k] for k in ("label", "value", "units", "note")] for m in stats],
+                                [28, 20, 44, 36], number_columns={1: "#,##0.000"},
+                                wrap_columns={2, 3}, merge_banner_cols=4)
+
     buf = io.BytesIO()
+    _finish_book(wb)
     wb.save(buf)
     return _inject_cached_formula_values(buf.getvalue(), 1, cached_formulas)
 
@@ -564,14 +631,28 @@ def build_comparison_workbook_bytes(data: dict) -> bytes:
         chart.x_axis.title = "Observation Date"
         chart.width = 22
         chart.height = 12
-        data_ref = Reference(chart_ws, min_col=2, max_col=1 + len(ids), min_row=4, max_row=4 + len(rows))
         cats_ref = Reference(chart_ws, min_col=1, min_row=5, max_row=4 + len(rows))
-        chart.add_data(data_ref, titles_from_data=True)
-        chart.set_categories(cats_ref)
-        palette = ["1D4ED8", "C2410C", "0F766E", "6D28D9", "B45309", "9D174D"]
-        for idx, s_obj in enumerate(chart.series):
-            s_obj.graphicalProperties.line.solidFill = palette[idx % len(palette)]
-            s_obj.graphicalProperties.line.width = 22000
+        palette = ["145783", "AD4E2A", "126C74", "6D5199", "936A12", "38506A"]
+        axes = {series.get("axis", "primary") for series in data["series"]}
+        secondary = LineChart() if is_freq and len(axes) > 1 else None
+        if secondary:
+            secondary.y_axis.axId = 200
+            secondary.y_axis.crosses = "max"
+            secondary.y_axis.majorGridlines = None
+            secondary.display_blanks = "gap"
+        for idx, series in enumerate(data["series"]):
+            axis = secondary if secondary and series.get("axis") == "secondary" else chart
+            if is_freq:
+                axis.y_axis.title = series["units"]
+            axis.add_data(Reference(chart_ws, min_col=idx+2, min_row=4, max_row=4+len(rows)),
+                          titles_from_data=True)
+            axis.set_categories(cats_ref)
+            line = axis.series[-1].graphicalProperties.line
+            line.solidFill = palette[idx % len(palette)]
+            line.width = 24000
+        if secondary:
+            chart += secondary
+        chart.legend.position = "b"
         chart_ws.add_chart(chart, f"{get_column_letter(len(headers) + 2)}4")
 
     if data.get("native_rows"):
@@ -645,6 +726,7 @@ def build_comparison_workbook_bytes(data: dict) -> bytes:
         status_ws.freeze_panes = "A2"
 
     buf = io.BytesIO()
+    _finish_book(wb)
     wb.save(buf)
     return buf.getvalue()
 

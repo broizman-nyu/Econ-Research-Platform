@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+from .resources_path import RESOURCE_ROOT
 from pathlib import Path
 
 from .bea import PROFILES as BEA
@@ -21,7 +22,7 @@ def _clone_catalog(rows: list[dict]) -> list[dict]:
 
 
 def indicators(root: Path | None = None) -> list[dict]:
-    base = root or Path(__file__).resolve().parents[2]
+    base = root or RESOURCE_ROOT
     reg_path = base / "metadata/SERIES_REGISTRY.json"
     cat_path = base / "metadata/INDICATOR_CATALOG.json"
     reg_st = reg_path.stat()

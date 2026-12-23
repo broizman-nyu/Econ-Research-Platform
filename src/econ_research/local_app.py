@@ -44,6 +44,7 @@ from .learning import learning_records, series_definition
 from .native import PROFILES, period_index
 from .normalize import normalize, page_rows
 from .outputs import chart_svg, export_outputs
+from .statistics_profiles import summaries
 from .pipeline import ROOT, code_identity, retrieve, retrieve_transformed
 from .recession_context import recession_bands
 from .revisions import compare_vintages, latest_gdpc1_revision
@@ -501,12 +502,15 @@ class ResearchApp:
         return dict(series=row[0], retrieved=row[1], checked=row[2], failures=errors,
                     automatic=bool(self.sync), running=bool(self.sync and self.sync.running))
 
-    def revisions(self):
+    def revisions(self, pair=None):
         if self.db:
-            saved = self.db.latest("GDPC1", revisions=True)
-            if saved:
+            pairs = self.db.revision_pairs()
+            if pairs:
+                saved = next((r for r in pairs if r["run_id"] == pair), None) if pair else pairs[0]
+                if saved is None:
+                    raise ResearchError("Unknown GDP vintage pair.")
                 cid, _, data = self.db.read(saved["run_id"])
-                return compare_vintages(data, cid)
+                return dict(compare_vintages(data, cid), pairs=pairs, selected_pair=saved["run_id"])
         return latest_gdpc1_revision(self.root)
 
     def source(self, run_id: str, *, header_only=False):
@@ -772,6 +776,7 @@ class ResearchApp:
         for field in ("population", "group_scheme", "group_label", "group_reference"):
             if meta.get(field):
                 result[field] = meta[field]
+        result["statistics"] = summaries(result)
         result["comparison_measure_key"] = list(measure_key(result))
         atomic_write_bytes(output / "app-selection.json", canonical(result))
         self.results[result_id] = output
@@ -914,6 +919,7 @@ class ResearchApp:
         for field in ("population", "group_scheme", "group_label", "group_reference"):
             if meta.get(field):
                 result[field] = meta[field]
+        result["statistics"] = summaries(result)
         result["comparison_measure_key"] = list(measure_key(result))
         atomic_write_bytes(output / "app-selection.json", canonical(result))
         self.results[result_id] = output
@@ -1315,7 +1321,9 @@ def server_for(app: ResearchApp, port: int = DEFAULT_PORT) -> ResearchHTTPServer
                     return self.send({"message": f"Release calendar validation failed: {exc}"}, status=500)
             if path == "/api/revisions":
                 try:
-                    return self.send(app.revisions(), set_session_cookie=mint_cookie)
+                    from urllib.parse import parse_qs
+                    pair = parse_qs(urlsplit(self.path).query).get("pair", [None])[0]
+                    return self.send(app.revisions(pair), set_session_cookie=mint_cookie)
                 except ResearchError as exc:
                     return self.send({"message": str(exc)}, status=404)
 
@@ -1479,11 +1487,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.series and set(args.series) - {i["id"] for i in indicators() if i["analysis_supported"]}:
         parser.error("Unknown or unsupported series ID.")
     db = Database(args.database)
-    imported = db.migrate(ROOT, retry_rejected=args.import_only)
+    from .resources_path import workspace
+    working_root = workspace(db.path)
+    imported = db.migrate(working_root, retry_rejected=args.import_only)
     print(f"SQLite {db.path} | Local import {imported}", flush=True)
     if args.import_only:
         return 0
-    app = ResearchApp(offline=args.offline, render=args.render_workbook, db=db)
+    app = ResearchApp(root=working_root, offline=args.offline, render=args.render_workbook, db=db)
     if args.sync or not (args.no_auto_sync or args.offline):
         app.sync = Sync(app, args.sync_hours)
     if args.sync:

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>Indicator Workbench | U.S. Macroeconomic Research Platform</title>
+  <title>Indicators | U.S. Macroeconomic Research Platform</title>
   <link rel="stylesheet" href="/app.css">
   <script defer src="/presentation.js"></script>
   <script defer src="/frequency-controls.js"></script>
@@ -13,19 +13,19 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">
-      <span class="brand-mark">US</span>
+      <span class="brand-mark" aria-hidden="true">US</span>
       <span class="brand-text">
-        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
-        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+        <span class="brand-title">Macro Research</span>
+
       </span>
     </a>
     <nav class="top-links" aria-label="Analyst workspaces">
-      <a href="/" aria-current="page">Indicator Workbench</a>
-      <a href="/frequency.html">Multi-Frequency Lab</a>
-      <a href="/saved-pair.html">Pair Econometrics</a>
-      <a href="/revisions.html">Vintage Revisions</a>
-      <a href="/release-data.html">Release Monitor</a>
-      <a href="/calendar.html">Release Calendar</a>
+      <a href="/" aria-current="page">Indicators</a>
+      <a href="/frequency.html">Compare</a>
+      <a href="/saved-pair.html">Relationships</a>
+      <a href="/revisions.html">Revisions</a>
+      <a href="/release-data.html">Release analysis</a>
+      <a href="/calendar.html">Calendar</a>
     </nav>
   </header>
 
@@ -35,11 +35,11 @@
 
   <div class="layout">
     <aside id="selectionSidebar">
-      <h1>U.S. Indicator Catalog</h1>
-      <p class="hint">215 national series across five official statistical agencies.</p>
+      <h1>Series explorer</h1>
+      <p class="hint">215 U.S. indicators</p>
 
       <fieldset>
-        <legend>Series Discovery</legend>
+        <legend>Find a series</legend>
         <label for="search">Search catalog</label>
         <input id="search" type="search" placeholder="Name, ticker (e.g. GDPC1, CPI), or agency">
 
@@ -122,7 +122,7 @@
         </details>
 
         <button id="apply" type="button">Update Analysis</button>
-        <button id="fetch" type="button" class="secondary">Fetch Live API Release</button>
+        <button id="fetch" type="button" class="secondary">Refresh from source</button>
       </fieldset>
 
       <fieldset>
@@ -174,6 +174,7 @@
         </select>
         <button id="openComparison" type="button" class="secondary" disabled>Open Saved Chart</button>
       </fieldset>
+<div class="hint" id="databaseStatus" hidden></div><details><summary>Source connections</summary>        <div id="providerPills" class="provider-pills" aria-label="Agency connector status"></div></details>
     </aside>
 
     <main>
@@ -185,10 +186,10 @@
         <button type="button" class="preset-chip" data-preset="UNRATE">Unemployment</button>
         <button type="button" class="preset-chip" data-preset="CES0000000001">Nonfarm Payrolls</button>
         <button type="button" class="preset-chip" data-preset="FEDFUNDS">Fed Funds</button>
-        <div id="providerPills" class="provider-pills" aria-label="Agency connector status"></div>
+
       </div>
 
-      <div class="hint" id="databaseStatus" hidden></div>
+
       <div id="status" role="status" aria-live="polite">Initializing U.S. macroeconomic catalog…</div>
       <div id="error" role="alert" hidden></div>
 
@@ -218,7 +219,7 @@
             </div>
           </div>
 
-          <div class="kpi-grid" id="kpiGrid">
+          <div id="sampleInfo" class="hint"></div><div class="kpi-grid" id="kpiGrid">
             <div class="kpi-card">
               <div class="kpi-label">Latest Observation</div>
               <div class="kpi-value" id="kpiLatest">—</div>
@@ -258,7 +259,7 @@
         <div role="tablist" aria-label="Analysis views">
           <button id="tab-chart" role="tab" aria-controls="panel-chart" aria-selected="true" tabindex="0">Chart</button>
           <button id="tab-data" role="tab" aria-controls="panel-data" aria-selected="false" tabindex="-1">Data Table</button>
-          <button id="tab-learn" role="tab" aria-controls="panel-learn" aria-selected="false" tabindex="-1">Methodology &amp; Math</button>
+          <button id="tab-learn" role="tab" aria-controls="panel-learn" aria-selected="false" tabindex="-1">Methodology</button>
         </div>
 
         <section id="panel-chart" role="tabpanel" aria-labelledby="tab-chart">
@@ -292,7 +293,7 @@
         <section id="panel-data" role="tabpanel" aria-labelledby="tab-data" hidden>
           <section class="data-section">
             <div class="table-heading">
-              <h3>Observation Ledger <span id="rowCount"></span></h3>
+              <p id="sampleStats" class="hint"></p><h3>Observations <span id="rowCount"></span></h3>
             </div>
             <p class="hint">Click any row to audit its exact underlying source inputs and vintage provenance.</p>
             <div class="table-scroll">
@@ -323,7 +324,7 @@
             </section>
 
             <section id="learning" aria-labelledby="learningTitle">
-              <h3 id="learningTitle" class="mt-14">Observation-Level Arithmetic Verification</h3>
+              <h3 id="learningTitle" class="mt-14">Calculation detail</h3>
               <p id="exampleSummary" class="text-teal-strong" aria-live="polite"></p>
               <details id="mathPanel" open>
                 <summary>Exact formula &amp; substituted inputs</summary>
@@ -348,7 +349,7 @@
         </section>
 
         <details id="provenance" class="card mt-16">
-          <summary>Snapshot SHA-256 Provenance &amp; Raw Metadata</summary>
+          <summary>Source records and verification</summary>
           <div class="metadata-scroll">
             <table aria-label="Series provenance metadata">
               <tbody id="metadataRows"></tbody>

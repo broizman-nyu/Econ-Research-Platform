@@ -12,27 +12,26 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">
-      <span class="brand-mark">US</span>
+      <span class="brand-mark" aria-hidden="true">US</span>
       <span class="brand-text">
-        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
-        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+        <span class="brand-title">Macro Research</span>
+
       </span>
     </a>
     <nav class="top-links" aria-label="Analyst workspaces">
-      <a href="/">Indicator Workbench</a>
-      <a href="/frequency.html">Multi-Frequency Lab</a>
-      <a href="/saved-pair.html">Pair Econometrics</a>
-      <a href="/revisions.html">Vintage Revisions</a>
-      <a href="/release-data.html">Release Monitor</a>
-      <a href="/calendar.html" aria-current="page">Release Calendar</a>
+      <a href="/">Indicators</a>
+      <a href="/frequency.html">Compare</a>
+      <a href="/saved-pair.html">Relationships</a>
+      <a href="/revisions.html">Revisions</a>
+      <a href="/release-data.html">Release analysis</a>
+      <a href="/calendar.html" aria-current="page">Calendar</a>
     </nav>
   </header>
 
   <main class="workspace-page calendar-page">
     <section class="page-hero">
-      <div class="eyebrow">Verified Federal Statistical Schedule</div>
-      <h1>U.S. Economic Release calendar</h1>
-      <p id="scope" class="muted"></p>
+      <h1>Economic calendar</h1>
+      <details><summary>Schedule coverage and verification</summary><p id="scope" class="muted"></p></details>
       <div class="calendar-note" role="status">
         <strong id="scheduleStatus">Loading saved schedule...</strong>
         <div id="sourceStatus"></div>
@@ -66,7 +65,7 @@
 
         <span class="ml-auto-row">
           <span id="selectedCount" class="hint m-0 fw-600">0 selected</span>
-          <a id="compareReleases" class="btn" href="/release-data.html">Open in Release Monitor →</a>
+          <a id="compareReleases" class="btn" href="/release-data.html">Open in Release analysis →</a>
         </span>
       </div>
     </section>

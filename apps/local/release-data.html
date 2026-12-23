@@ -12,41 +12,37 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">
-      <span class="brand-mark">US</span>
+      <span class="brand-mark" aria-hidden="true">US</span>
       <span class="brand-text">
-        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
-        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+        <span class="brand-title">Macro Research</span>
+
       </span>
     </a>
     <nav class="top-links" aria-label="Analyst workspaces">
-      <a href="/">Indicator Workbench</a>
-      <a href="/frequency.html">Multi-Frequency Lab</a>
-      <a href="/saved-pair.html">Pair Econometrics</a>
-      <a href="/revisions.html">Vintage Revisions</a>
-      <a href="/release-data.html" aria-current="page">Release Monitor</a>
-      <a href="/calendar.html">Release Calendar</a>
+      <a href="/">Indicators</a>
+      <a href="/frequency.html">Compare</a>
+      <a href="/saved-pair.html">Relationships</a>
+      <a href="/revisions.html">Revisions</a>
+      <a href="/release-data.html" aria-current="page">Release analysis</a>
+      <a href="/calendar.html">Calendar</a>
     </nav>
   </header>
 
   <main class="workspace-page release-data">
     <section class="page-hero">
-      <div class="eyebrow">Batch Retrieval &amp; Common-Base Path Tracking</div>
-      <h1>Release data comparison</h1>
-      <p>
-        Select 1 to 6 U.S. national statistical releases, load their latest verified snapshots or query live agency
-        databases, and compare normalized post-release trajectories from a shared reference date.
-      </p>
+      <h1>Release analysis</h1>
     </section>
 
     <div class="preset-strip" aria-label="Release monitor bundles">
       <span class="preset-label">Bundles</span>
+      <button type="button" class="preset-chip" data-bundle="CPIAUCSL,PCEPI">CPI and PCE</button>
       <button type="button" class="preset-chip" data-bundle="CPIAUCSL,PCEPI,FEDFUNDS">Prices &amp; Policy (CPI, PCE, Fed Funds)</button>
       <button type="button" class="preset-chip" data-bundle="CES0000000001,UNRATE">Labor Report (Payrolls &amp; Unemployment)</button>
       <button type="button" class="preset-chip" data-bundle="CPIAUCSL,UNRATE,FEDFUNDS">Dual Mandate &amp; Policy Rate</button>
     </div>
 
     <section class="card">
-      <label for="search">Filter U.S. release catalog (up to 6 selected)</label>
+      <details class="settings"><summary>Choose series and dates</summary><label for="search">Filter U.S. release catalog (up to 6 selected)</label>
       <input id="search" type="search" placeholder="Search by series name, ticker, or agency…">
       <div id="choices"></div>
       <p id="selected" class="hint text-primary-strong"></p>
@@ -67,39 +63,37 @@
         <button id="retrieve" type="button" class="secondary">Query Live Agency Databases</button>
       </div>
 
-      <p id="status" role="status"></p>
+      </details><p id="status" role="status"></p>
       <p id="error" role="alert" hidden></p>
-      <div id="sources" class="kpi-grid"></div>
+      <details><summary>Selected source records</summary><div id="sources" class="kpi-grid"></div></details>
     </section>
 
     <section id="comparison" class="card" hidden>
-      <div class="eyebrow">Normalized Multi-Release Trajectory</div>
-      <h2>Compare Paths on Shared Base Date</h2>
+      <h2 id="relativeTitle">Compare relative paths</h2>
       <p class="hint">
-        Each series retains its native release dates without interpolation. Indexing compares relative directional
-        trajectories across heterogeneous units.
+        Paths follow observation dates. Gaps indicate missing observations.
       </p>
 
       <div class="toolbar-row">
         <div>
-          <label for="view">Normalization formula</label>
+          <label for="view">Comparison scale</label>
           <select id="view">
             <option value="indexed">Index to Base Period = 100 (positive series)</option>
             <option value="base_change">(Value − Base) / |Base| × 100 (supports signed balances)</option>
           </select>
         </div>
         <div>
-          <label for="base">Shared observed base date</label>
+          <label for="base">Common base date</label>
           <select id="base"></select>
         </div>
         <div class="flex-auto-none">
-          <button id="graph" type="button">Render Normalized Graph</button>
+          <button id="graph" type="button">Update chart</button>
         </div>
       </div>
 
-      <div id="graphResult" class="mt-18" hidden>
+      <p id="rateWarning" hidden>For rates and ratios, a relative path is sensitive to the base. It does not measure a percentage-point or basis-point change.</p><div id="graphResult" class="mt-18" hidden>
         <div class="summary-top mb-10">
-          <p id="note" class="hint m-0"></p>
+
           <div class="downloads">
             <a id="excel" download>Excel (.xlsx)</a>
             <a id="csv" download>Normalized CSV</a>
@@ -111,7 +105,7 @@
         <div class="chart-card">
           <div id="chart" role="img" aria-label="Selected release indicator comparison"></div>
         </div>
-        <div class="table-scroll mt-16">
+        <p id="note" class="hint m-0"></p><div class="table-scroll mt-16">
           <table>
             <thead id="head"></thead>
             <tbody id="rows"></tbody>

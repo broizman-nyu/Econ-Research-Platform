@@ -21,7 +21,8 @@ const transformations = {
   log: "Natural logarithm",
   rolling_average: "Rolling average",
   rolling_std: "Rolling standard deviation (sample)",
-  pp_change: "Percentage-point change (pp)",
+  bp_change: "Basis-point change (bp)",
+    pp_change: "Percentage-point change (pp)",
 };
 
 const TEMPLATES = {
@@ -30,7 +31,7 @@ const TEMPLATES = {
     common: "Q",
     items: [
       { sid: "GDPC1", agg: "automatic", transform: "yoy_pct", axis: "primary" },
-      { sid: "CPIAUCSL", agg: "average", transform: "yoy_pct", axis: "secondary" },
+      { sid: "CPIAUCSL", agg: "average", transform: "yoy_pct", axis: "primary" },
     ],
   },
   labor: {
@@ -105,6 +106,7 @@ function optionState(e) {
         (t.startsWith("mom_") && f !== "M") ||
         (t.startsWith("qoq_") && f !== "Q") ||
         (t === "yoy_pct" && !["M", "Q", "A"].includes(f)) ||
+        (t === "bp_change" && !["GS2","GS10","FEDFUNDS","MORTGAGE30US","TERMCBCCALLNS","TERMCBCCINTNS"].includes(s.id)) ||
         (t === "pp_change" && !/percent|^rate$/i.test(s.units))
     );
   }
@@ -375,11 +377,19 @@ async function buildGraph() {
 
 function render(r) {
   $("result").hidden = false;
-  $("title").textContent = r.title;
-  $("note").textContent = r.note;
+  $("title").textContent = r.series.map(s=>s.series_id).join("  /  ") +
+    " · " + (labels[r.common_frequency] || "Native frequency");
+  $("note").textContent = (r.series.some(s => s.axis === "secondary") ?
+    "Independent scales. Compare timing, not line heights. " : "Shared scale. ") +
+    r.note;
 
   const svg = new DOMParser().parseFromString(r.svg, "image/svg+xml").documentElement;
   svg.removeAttribute("height");
+  // Keep the standalone export header, but avoid repeating it inside the workspace.
+  svg.querySelectorAll("text").forEach(node=>{
+    if (Number(node.getAttribute("y")) < 70) node.remove();
+  });
+  svg.setAttribute("viewBox", `0 62 1200 ${430 + 23*r.series.length}`);
   $("chart").replaceChildren(svg);
 
   $("csv").href = r.downloads.csv;
@@ -387,8 +397,8 @@ function render(r) {
   $("native").hidden = !r.downloads.native_csv;
   if (r.downloads.native_csv) $("native").href = r.downloads.native_csv;
   $("downloadSvg").onclick = () =>
-    P.downloadBlob(new Blob([r.svg], { type: "image/svg+xml" }), "frequency-aligned.svg");
-  $("downloadPng").onclick = () => P.exportSvgAsPng(r.svg, "frequency-aligned.png");
+    P.downloadBlob(new Blob([P.figure(r.svg, r)], { type: "image/svg+xml" }), "frequency-aligned.svg");
+  $("downloadPng").onclick = () => P.exportSvgAsPng(P.figure(r.svg, r), "frequency-aligned.png");
 
   $("provenance").replaceChildren(
     ...r.series.map((s) => {

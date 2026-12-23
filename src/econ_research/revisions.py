@@ -22,6 +22,24 @@ VERIFIED_RELATIVE_PATH = Path("exports/gdpc1-live/snapshot.json")
 BUNDLED_SAMPLE_PATH = Path("data/samples/gdpc1-vintages.json")
 
 
+def growth_revision(rows, period):
+    """Compare annualized growth using each release's own prior quarter."""
+    year, month = map(int, period.split("-")[:2])
+    prior = f"{year - 1}-10-01" if month == 1 else f"{year}-{month - 3:02d}-01"
+
+    def growth(field):
+        numerator = rows[period][field]
+        denominator = rows.get(prior, {}).get(field)
+        if numerator in (None, ".") or denominator in (None, ".") or Decimal(denominator) <= 0:
+            return None
+        return ((Decimal(numerator) / Decimal(denominator)) ** 4 - 1) * 100
+
+    first, last = growth("earlier_value"), growth("later_value")
+    change = last - first if first is not None and last is not None else None
+    return {name: float(value) if value is not None else None for name, value in
+            (("earlier_growth", first), ("later_growth", last), ("growth_revision_pp", change))}
+
+
 def compare_vintages(data: dict, snapshot_id: str) -> dict:
     """Compare two saved, compatible GDPC1 native-level vintage observation sets."""
     if data.get("series_id") != "GDPC1":
@@ -90,6 +108,10 @@ def compare_vintages(data: dict, snapshot_id: str) -> dict:
                 later_response_sha256=second["response_sha256"] if second else None,
             )
         )
+
+    quarters = {row["observation_date"]: row for row in rows}
+    for period, row in quarters.items():
+        row.update(growth_revision(quarters, period))
 
     return dict(
         series_id="GDPC1",

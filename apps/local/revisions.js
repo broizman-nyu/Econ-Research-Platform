@@ -13,7 +13,8 @@ function buildRevisionSvg(rows, earlierVintage, laterVintage, units) {
   }
 
   const diffs = comparable.map((r) => Number(r.signed_revision));
-  const maxAbs = Math.max(...diffs.map((d) => Math.abs(d)), 0.5) * 1.18;
+  const maxAbs = (Math.max(...diffs.map(Math.abs)) || 1) * 1.18;
+  const sparse = diffs.filter(x => x !== 0).length <= 4;
   const width = 1120;
   const height = 340;
   const left = 82;
@@ -23,7 +24,7 @@ function buildRevisionSvg(rows, earlierVintage, laterVintage, units) {
   const zeroY = top + (bottom - top) / 2;
   const yScale = (val) => zeroY - (val / maxAbs) * ((bottom - top) / 2);
   const slotW = (right - left) / comparable.length;
-  const barW = Math.max(8, Math.min(34, slotW * 0.68));
+  const barW = Math.min(34, slotW * 0.68);
 
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
@@ -43,7 +44,7 @@ function buildRevisionSvg(rows, earlierVintage, laterVintage, units) {
     parts.push(
       `<text x="${left - 10}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="#475569">${
         val > 0 ? "+" : ""
-      }${val.toFixed(1)}</text>`
+      }${val.toFixed(maxAbs < 0.1 ? 4 : maxAbs < 2 ? 2 : 1)}</text>`
     );
   }
 
@@ -53,18 +54,22 @@ function buildRevisionSvg(rows, earlierVintage, laterVintage, units) {
     const bx = cx - barW / 2;
     const yy = yScale(val);
     const barTop = Math.min(zeroY, yy);
-    const barH = Math.max(2, Math.abs(yy - zeroY));
+    const barH = Math.abs(yy - zeroY);
     const fill = val >= 0 ? "#0f766e" : "#c2410c";
     parts.push(
       `<rect class="rev-bar" data-obs="${row.observation_date}" x="${bx.toFixed(1)}" y="${barTop.toFixed(1)}" width="${barW.toFixed(
         1
-      )}" height="${barH.toFixed(1)}" rx="2" fill="${fill}"><title>${row.period}: ${
+      )}" height="${barH.toFixed(4)}" rx="2" fill="${fill}"><title>${row.period}: ${
         row.signed_revision
       } ${units} (${earlierVintage} → ${laterVintage})</title></rect>`
     );
 
+    if (val !== 0 && sparse) {
+      const y = val > 0 ? yy - 6 : yy + 14;
+      parts.push(`<text x="${cx}" y="${y}" font-size="13" text-anchor="middle" fill="${fill}">${val > 0 ? "+" : ""}${val.toFixed(3)}</text>`);
+    }
     const step = comparable.length > 18 ? Math.ceil(comparable.length / 10) : 2;
-    if (idx % step === 0 || idx === comparable.length - 1) {
+    if ((idx % step === 0 && (comparable.length-1-idx)*slotW > 65) || idx === comparable.length-1) {
       parts.push(
         `<text x="${cx.toFixed(1)}" y="${bottom + 20}" text-anchor="middle" font-size="11.5" fill="#475569">${
           row.period
@@ -82,28 +87,23 @@ function buildRevisionSvg(rows, earlierVintage, laterVintage, units) {
 
 function updateRevisionSummary() {
   const comparable = report.rows.filter((r) => r.signed_revision !== null);
-  $("kpiVintages").textContent = `${report.earlier_vintage} → ${report.later_vintage}`;
+  $("kpiVintages").textContent = [report.earlier_vintage, report.later_vintage].map(v=>v.replaceAll("-", "‑")).join(" → ");
   $("kpiComparableCount").textContent = `${comparable.length} of ${report.rows.length} quarters comparable`;
 
-  if (!comparable.length) {
-    $("kpiMeanRev").textContent = "—";
-    $("kpiMaxUp").textContent = "—";
-    $("kpiMaxDown").textContent = "—";
-    return;
+  const values = comparable.map(r => Number(r.signed_revision));
+  const changed = values.filter(v => v !== 0);
+  const mean = arr => arr.reduce((a,b) => a + b, 0) / arr.length;
+  const abs = values.map(Math.abs).sort((a,b) => a - b);
+  const median = (abs[Math.floor((abs.length-1)/2)] + abs[Math.floor(abs.length/2)]) / 2;
+  $("kpiMeanRev").textContent = values.length ? mean(values).toFixed(3) : "—";
+  $("distribution").textContent = !values.length ? "No comparable observations" :
+    `${changed.length} revised (${(100*changed.length/values.length).toFixed(1)}%) · ${values.length-changed.length} unchanged · Mean absolute ${mean(abs).toFixed(3)} · Median absolute ${median.toFixed(3)} · Mean signed, revised only ${changed.length ? mean(changed).toFixed(3) : "—"} · Billions of chained 2017 dollars`;
+  for (const [id, sign] of [["kpiMaxUp",1],["kpiMaxDown",-1]]) {
+    const best = comparable.filter(r => sign * Number(r.signed_revision) > 0)
+      .sort((a,b) => sign * (b.signed_revision - a.signed_revision))[0];
+    $(id).textContent = best ? (sign > 0 ? "+" : "") + Number(best.signed_revision).toFixed(3) : "—";
+    $(id+"Period").textContent = best ? best.period : "None observed";
   }
-
-  const nums = comparable.map((r) => ({ row: r, val: Number(r.signed_revision) }));
-  const mean = nums.reduce((acc, x) => acc + x.val, 0) / nums.length;
-  $("kpiMeanRev").textContent = `${mean >= 0 ? "+" : ""}${mean.toFixed(3)}`;
-
-  const maxUp = nums.reduce((best, cur) => (cur.val > best.val ? cur : best), nums[0]);
-  const maxDown = nums.reduce((best, cur) => (cur.val < best.val ? cur : best), nums[0]);
-
-  $("kpiMaxUp").textContent = maxUp.val > 0 ? `+${maxUp.val.toFixed(3)}` : maxUp.val.toFixed(3);
-  $("kpiMaxUpPeriod").textContent = `${maxUp.row.period} (${report.units})`;
-
-  $("kpiMaxDown").textContent = maxDown.val.toFixed(3);
-  $("kpiMaxDownPeriod").textContent = `${maxDown.row.period} (${report.units})`;
 }
 
 function renderTable() {
@@ -133,11 +133,12 @@ function renderTable() {
         row.percent_revision !== null && row.percent_revision !== undefined
           ? `${row.percent_revision >= 0 ? "+" : ""}${row.percent_revision.toFixed(3)}%`
           : "—",
+        ...[row.earlier_growth, row.later_growth, row.growth_revision_pp].map(v => v == null ? "—" : v.toFixed(3)),
         row.status,
       ];
       cells.forEach((text, idx) => {
         const td = document.createElement("td");
-        if (idx >= 1 && idx <= 4) td.className = "num-col";
+        if (idx >= 1 && idx <= 7) td.className = "num-col";
         if (idx === 3 && row.signed_revision !== null) {
           const v = Number(row.signed_revision);
           if (v > 0) td.classList.add("rev-pos");
@@ -170,6 +171,8 @@ function renderSelectedQuarter() {
       : "Same observation quarter comparison.";
   $("earlierRetrieval").textContent = `Retrieved (UTC): ${row.earlier_retrieved_at || "unknown"}`;
   $("laterRetrieval").textContent = `Retrieved (UTC): ${row.later_retrieved_at || "unknown"}`;
+  const fmt = v => v == null ? "—" : v.toFixed(2) + "%";
+  $("growth").textContent = `${row.period}   /   Annualized growth   ${fmt(row.earlier_growth)} → ${fmt(row.later_growth)}   ·   Revision ${row.growth_revision_pp > 0 ? "+" : ""}${row.growth_revision_pp == null ? "—" : row.growth_revision_pp.toFixed(2)+" pp"}`;
   $("status").textContent = `Status: ${row.status}`;
   $("method").textContent = report.method;
   $("publication").textContent = report.publication_note;
@@ -183,6 +186,10 @@ function renderSelectedQuarter() {
 
 async function loadReport(data) {
   report = data;
+  const pairs = data.pairs || [{earlier:data.earlier_vintage, later:data.later_vintage, run_id:""}];
+  $("vintagePair").replaceChildren(...pairs.map(p => new Option(p.earlier+" → "+p.later, p.run_id)));
+  $("vintagePair").value = data.selected_pair || "";
+  $("vintagePair").disabled = pairs.length < 2;
   $("period").replaceChildren(
     ...report.rows.map((row) => {
       const opt = document.createElement("option");
@@ -196,7 +203,15 @@ async function loadReport(data) {
   $("result").hidden = false;
 
   updateRevisionSummary();
-  currentSvgString = buildRevisionSvg(report.rows, report.earlier_vintage, report.later_vintage, report.units);
+  drawChart();
+}
+
+function drawChart() {
+  const growth = $("revisionMeasure").value === "growth";
+  $("revisionChart").setAttribute("aria-label",growth ? "Real GDP growth revisions in percentage points" : "Real GDP level revisions in billions of chained 2017 dollars");
+  const rows = growth ? report.rows.map(r => ({...r, signed_revision:r.growth_revision_pp})) : report.rows;
+  currentSvgString = buildRevisionSvg(rows, report.earlier_vintage, report.later_vintage,
+    growth ? "Annualized growth revision (pp)" : report.units);
   $("revisionChart").innerHTML = currentSvgString;
   $("revisionChart")
     .querySelectorAll("rect[data-obs]")
@@ -208,13 +223,30 @@ async function loadReport(data) {
     });
 
   $("revSvgBtn").onclick = () =>
-    P.downloadBlob(new Blob([currentSvgString], { type: "image/svg+xml" }), "GDPC1-vintage-revisions.svg");
-  $("revPngBtn").onclick = () => P.exportSvgAsPng(currentSvgString, "GDPC1-vintage-revisions.png");
+    P.downloadBlob(new Blob([P.figure(currentSvgString, report)], { type: "image/svg+xml" }), "GDPC1-vintage-revisions.svg");
+  $("revPngBtn").onclick = () => P.exportSvgAsPng(P.figure(currentSvgString, report), "GDPC1-vintage-revisions.png");
 
   renderSelectedQuarter();
 }
 
 $("period").onchange = renderSelectedQuarter;
+
+$("revisionMeasure").onchange = drawChart;
+$("vintagePair").onchange = async () => {
+  $("vintagePair").disabled = true;
+  try {
+    const response = await fetch("/api/revisions?pair="+encodeURIComponent($("vintagePair").value));
+    if (!response.ok) throw new Error("Could not verify that saved GDP comparison.");
+    await loadReport(await response.json());
+    $("error").hidden = true;
+    $("refreshStatus").textContent = "Saved ALFRED vintages";
+  } catch (error) {
+    $("vintagePair").value = report.selected_pair;
+    $("vintagePair").disabled = false;
+    $("error").hidden = false;
+    $("error").textContent = error.message;
+  }
+};
 
 $("refreshRevision").onclick = async () => {
   $("refreshRevision").disabled = true;
@@ -237,7 +269,9 @@ $("refreshRevision").onclick = async () => {
       const job = await (await fetch("/api/jobs/" + submitted.job_id)).json();
       if (job.status === "failed") throw new Error(job.message);
       if (job.status === "complete") {
-        await loadReport(job.result);
+        const current = await fetch("/api/revisions");
+        const updated = current.ok ? await current.json() : job.result;
+        await loadReport(updated.later_vintage >= job.result.later_vintage ? updated : job.result);
         $("refreshStatus").textContent = `${job.result.refresh_note} Checked ${job.result.refresh_checked_at}.`;
         break;
       }

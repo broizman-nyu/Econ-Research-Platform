@@ -18,6 +18,7 @@ TRANSFORMATIONS = {
     'index': 'Index to base period', 'log': 'Natural logarithm',
     'rolling_average': 'Rolling average', 'rolling_std': 'Rolling standard deviation (sample)',
     'pp_change': 'Percentage-point change',
+    'bp_change': 'Basis-point change',
 }
 
 
@@ -170,6 +171,10 @@ def transform_rows(rows, frequency, transformation='level', *, metadata=None, wi
     if transformation.startswith('qoq_') and f!='Q': raise ResearchError('Quarterly growth requires quarterly display frequency.')
     if transformation=='yoy_pct' and f not in ('M','Q','A'): raise ResearchError('Year-over-year requires monthly, quarterly or annual data.')
     percentage_units=meta['original_units'].lower()
+    if transformation == "bp_change":
+        from .statistics_profiles import YIELDS
+        if (metadata or {}).get("identifier") not in YIELDS or percentage_units != "percent":
+            raise ResearchError("Basis-point changes require a registered yield expressed in percent.")
     if transformation=='pp_change' and (meta['indicator_type'] not in ('rate','growth rate') or not ('percent' in percentage_units or percentage_units=='rate')):
         raise ResearchError('Percentage-point change requires a percentage/rate series.')
     if transformation.startswith('rolling_') and (isinstance(window,bool) or not isinstance(window,int) or not 2<=window<=1000):
@@ -198,6 +203,7 @@ def transform_rows(rows, frequency, transformation='level', *, metadata=None, wi
                     lag={'M':12,'Q':4,'A':1}[f] if transformation=='yoy_pct' else 1
                     prior=lookup.get(next_period(row['observation_date'],f,-lag));used.append(prior)
                     if prior is None or prior['value'] is None: status='missing lag observation'
+                    elif transformation == 'bp_change': value = (x - prior['value']) * 100
                     elif transformation in ('change','pp_change'): value=x-prior['value']
                     else:
                         y=prior['value']
@@ -209,7 +215,7 @@ def transform_rows(rows, frequency, transformation='level', *, metadata=None, wi
         preliminary=any(r and r.get('preliminary') for r in used)
         if value is not None and preliminary: status='preliminary partial-period input'
         output.append({**row,'value':value,'status':status,'preliminary':preliminary,'transformation':transformation})
-    units=('Percent at annual rate' if transformation in ('mom_annualized_pct','qoq_annualized_pct') else 'percent' if transformation in ratios else 'percentage points' if transformation=='pp_change'
+    units=('Percent at annual rate' if transformation in ('mom_annualized_pct','qoq_annualized_pct') else 'percent' if transformation in ratios else 'bp' if transformation=='bp_change' else 'percentage points' if transformation=='pp_change'
            else 'Index (base period = 100)' if transformation=='index' else 'Natural log of '+meta['original_units']
            if transformation=='log' else meta['original_units'])
     return output, units

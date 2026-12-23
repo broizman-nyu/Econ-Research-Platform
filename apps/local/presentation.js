@@ -109,6 +109,56 @@
       );
     },
 
+    // Keep series, vintage and source information with a figure outside the application.
+    figure(markup, data) {
+      const svg = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
+      const [, , w,h] = svg.getAttribute("viewBox").split(/[ ,]+/).map(Number);
+      const items = data.series || [data];
+      const sources = items.map(s => {
+        const date = s.vintage || (Array.isArray(s.retrieved_at) ? s.retrieved_at.at(-1) : s.retrieved_at)?.slice(0,10);
+        return [s.series_id, s.provider || s.source_agency,
+          s.vintage ? "vintage " + date : date ? "retrieved " + date : ""].filter(Boolean).join(" · ");
+      });
+      if (data.earlier_vintage) sources[0] = "BEA via ALFRED · GDPC1 · " +
+        data.earlier_vintage + " → " + data.later_vintage;
+      const width = Math.max(1200,w);
+      const height = h+116+24*sources.length;
+      const ns = "http://www.w3.org/2000/svg";
+      const out = document.createElementNS(ns,"svg");
+      function element(tag, attrs, text) {
+        const el = document.createElementNS(ns,tag);
+        for(const [name,val] of Object.entries(attrs)) el.setAttribute(name,val);
+        if(text != null) el.textContent=text;
+        out.append(el);
+        return el;
+      }
+      out.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      out.setAttribute("width",width);
+      out.setAttribute("height",height);
+      out.setAttribute("font-family","Segoe UI, Arial, sans-serif");
+      element("rect",{width,height,fill:"white"});
+      element("rect",{width,height:5,fill:"#134f70"});
+      const heading = data.earlier_vintage ? "Real GDP revisions by reference quarter" :
+        data.series ? items.map(s=>s.series_id).join("  /  ") : data.label || "Original level";
+      function line(str,y,size,color) {
+        const el=element("text",{x:32,y,"font-size":size,fill:color},str);
+        if(str.length*size*0.6>width-70) {
+          el.setAttribute("textLength",width-70);
+          el.setAttribute("lengthAdjust","spacingAndGlyphs");
+        }
+      }
+      line(heading,40,21,"#123f59");
+      svg.setAttribute("x",(width-w)/2);
+      svg.setAttribute("y",54);
+      svg.setAttribute("width",w);
+      svg.setAttribute("height",h);
+      out.append(svg);
+      element("rect",{x:32,y:height-49-24*sources.length,width:width-64,height:1,fill:"#a7bdca"});
+      sources.forEach((s,i)=>line(s,height-25-24*(sources.length-i),15,"#375165"));
+      line("U.S. MACRO RESEARCH     /     Source dates reflect stored data",height-18,13,"#425e72");
+      return new XMLSerializer().serializeToString(out);
+    },
+
     downloadBlob(blob, filename) {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);

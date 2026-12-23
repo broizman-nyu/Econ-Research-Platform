@@ -33,6 +33,9 @@ def chart_svg(data: dict) -> str:
     meta = data["metadata"]["snapshot" if is_snapshot_provider else vintage]
     rows = [r for r in data["observations"] if r["vintage_date"] == vintage]
     values = [r["value"] for r in rows if r["value"] is not None]
+    if not values:
+        return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650">'
+                '<text x="100" y="260">No observed values in this window</text></svg>')
     low, high = min(values), max(values)
     pad = max((high - low) * 0.12, high * 0.005, 0.01) if is_native else max((high - low) * 0.12, high * 0.005)
     low, high = low - pad, high + pad
@@ -72,6 +75,8 @@ def chart_svg(data: dict) -> str:
         if is_native
         else f"Vintage {vintage} · {data['metadata'][vintage]['units']} · SAAR · Quarterly"
     )
+    if is_snapshot_provider:
+        vintage_header = f"Retrieval snapshot · {meta['units']} · {meta['frequency']} · {meta['seasonal_adjustment']}"
     add_text(40, 101, vintage_header, 16)
     add_text(40, 124, "Level; no transformation. Vertical axis does not start at zero.", 14, "#475569")
 
@@ -95,14 +100,14 @@ def chart_svg(data: dict) -> str:
     for idx, row in enumerate(rows):
         if row["value"] is None:
             if segment:
-                parts.append(f'<polyline points="{" ".join(segment)}" fill="none" stroke="#1d4ed8" stroke-width="2.75"/>')
+                parts.append(f'<polyline points="{" ".join(segment)}" fill="none" stroke="#145783" stroke-width="2.75"/>')
                 segment = []
             continue
         xx, yy = x_pos(idx), y_pos(row["value"])
         segment.append(f"{xx:.3f},{yy:.3f}")
-        parts.append(f'<circle cx="{xx:.3f}" cy="{yy:.3f}" r="3" fill="#1d4ed8"/>')
+        parts.append(f'<circle cx="{xx:.3f}" cy="{yy:.3f}" r="3" fill="#145783"/>')
     if segment:
-        parts.append(f'<polyline points="{" ".join(segment)}" fill="none" stroke="#1d4ed8" stroke-width="2.75"/>')
+        parts.append(f'<polyline points="{" ".join(segment)}" fill="none" stroke="#145783" stroke-width="2.75"/>')
 
     tick_indices = (
         sorted({round(j * (len(rows) - 1) / min(5, len(rows) - 1)) for j in range(min(5, len(rows) - 1) + 1)})
@@ -120,6 +125,8 @@ def chart_svg(data: dict) -> str:
         if is_native
         else "Source: BEA via FRED/ALFRED · https://fred.stlouisfed.org/series/GDPC1"
     )
+    if is_snapshot_provider:
+        source_line = f"Source: {meta['source_agency']} · {data['provider']} · {data['series_id']}"
     add_text(40, 569, source_line, 14)
     add_text(40, 593, f"Retrieved {last_obs['retrieved_at']} · Publication timestamp unknown", 13)
     add_text(

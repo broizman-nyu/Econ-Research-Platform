@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>Multi-Frequency Lab | U.S. Macroeconomic Research Platform</title>
+  <title>Compare | U.S. Macroeconomic Research Platform</title>
   <link rel="stylesheet" href="/app.css">
   <script defer src="/presentation.js"></script>
   <script defer src="/frequency.js"></script>
@@ -12,31 +12,25 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">
-      <span class="brand-mark">US</span>
+      <span class="brand-mark" aria-hidden="true">US</span>
       <span class="brand-text">
-        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
-        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+        <span class="brand-title">Macro Research</span>
+
       </span>
     </a>
     <nav class="top-links" aria-label="Analyst workspaces">
-      <a href="/">Indicator Workbench</a>
-      <a href="/frequency.html" aria-current="page">Multi-Frequency Lab</a>
-      <a href="/saved-pair.html">Pair Econometrics</a>
-      <a href="/revisions.html">Vintage Revisions</a>
-      <a href="/release-data.html">Release Monitor</a>
-      <a href="/calendar.html">Release Calendar</a>
+      <a href="/">Indicators</a>
+      <a href="/frequency.html" aria-current="page">Compare</a>
+      <a href="/saved-pair.html">Relationships</a>
+      <a href="/revisions.html">Revisions</a>
+      <a href="/release-data.html">Release analysis</a>
+      <a href="/calendar.html">Calendar</a>
     </nav>
   </header>
 
   <main class="workspace-page frequency-page">
     <section class="page-hero">
-      <div class="eyebrow">Cross-Cadence Alignment &amp; Dual-Axis Transformations</div>
-      <h1>Multi-Frequency Macro Lab</h1>
-      <p>
-        Align heterogeneous U.S. time series (Daily, Weekly, Monthly, Quarterly, Annual) onto a common calendar
-        frequency using explicit economic aggregation rules before applying growth rates, rolling volatility, or
-        base-period indexing. Zero implicit interpolation is performed.
-      </p>
+      <h1>Compare indicators</h1>
     </section>
 
     <div class="preset-strip" aria-label="Multi-frequency analyst templates">
@@ -50,7 +44,7 @@
     <div id="status" role="status"></div>
     <div id="error" role="alert" hidden></div>
 
-    <section class="card">
+    <details class="settings"><summary>Series, date range and transformations</summary><section class="card">
       <div class="toolbar-row">
         <div>
           <label for="start">Sample start</label>
@@ -77,14 +71,14 @@
       </label>
 
       <div class="toolbar-actions">
-        <button id="add" type="button" class="secondary">+ Add Series Slot</button>
-        <button id="saved" type="button">1. Load latest local data</button>
-        <button id="fresh" type="button" class="secondary">Fetch Live Agency Data</button>
-        <button id="graph" type="button" disabled>2. Build Aligned Chart &amp; Workbook</button>
+        <button id="add" type="button" class="secondary">Add series</button>
+        <button id="saved" type="button">Load saved data</button>
+        <button id="fresh" type="button" class="secondary">Refresh from source</button>
+        <button id="graph" type="button" disabled>Apply changes</button>
       </div>
     </section>
 
-    <div id="selections"></div>
+    <div id="selections"></div></details>
 
     <section id="result" hidden>
       <div class="result-summary">

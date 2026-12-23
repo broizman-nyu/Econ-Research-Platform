@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>Pair Econometrics | U.S. Macroeconomic Research Platform</title>
+  <title>Relationships | U.S. Macroeconomic Research Platform</title>
   <link rel="stylesheet" href="/app.css">
   <script defer src="/presentation.js"></script>
   <script defer src="/saved-pair.js"></script>
@@ -12,34 +12,28 @@
 <body>
   <header class="site-header">
     <a class="brand" href="/">
-      <span class="brand-mark">US</span>
+      <span class="brand-mark" aria-hidden="true">US</span>
       <span class="brand-text">
-        <span class="brand-title">U.S. Macroeconomic Research Platform</span>
-        <span class="brand-subtitle">FRED · ALFRED · BLS · BEA · Census · NY Fed</span>
+        <span class="brand-title">Macro Research</span>
+
       </span>
     </a>
     <nav class="top-links" aria-label="Analyst workspaces">
-      <a href="/">Indicator Workbench</a>
-      <a href="/frequency.html">Multi-Frequency Lab</a>
-      <a href="/saved-pair.html" aria-current="page">Pair Econometrics</a>
-      <a href="/revisions.html">Vintage Revisions</a>
-      <a href="/release-data.html">Release Monitor</a>
-      <a href="/calendar.html">Release Calendar</a>
+      <a href="/">Indicators</a>
+      <a href="/frequency.html">Compare</a>
+      <a href="/saved-pair.html" aria-current="page">Relationships</a>
+      <a href="/revisions.html">Revisions</a>
+      <a href="/release-data.html">Release analysis</a>
+      <a href="/calendar.html">Calendar</a>
     </nav>
   </header>
 
   <main class="workspace-page pair-page">
     <section class="page-hero">
-      <div class="eyebrow">Bivariate Alignment, Scatter &amp; NBER Cycle Context</div>
-      <h1>Two-Series Pair Econometrics</h1>
-      <p>
-        Audit exact-date bivariate relationships across two verified U.S. snapshots: inspect Pearson correlation,
-        descriptive OLS slope/fit, exact-date scatterplots, common-base indexing (Base = 100), derived quarterly
-        aggregation, and NBER historical recession shading without mutating underlying releases.
-      </p>
+      <h1>Series relationships</h1>
     </section>
 
-    <div class="pair-selectors">
+    <details class="settings"><summary>Choose indicators, vintages and dates</summary><div class="pair-selectors">
       <fieldset>
         <legend>Horizontal / First Series (X)</legend>
         <label for="seriesA">Indicator</label>
@@ -87,9 +81,9 @@
       <button id="compare" type="button">Run Pair Analysis</button>
     </div>
 
-    <label class="recession-control">
+    </details><label class="recession-control">
       <input id="showRecessions" type="checkbox" checked>
-      Overlay NBER U.S. Business Cycle Recession Shading
+      Shade NBER recessions
     </label>
 
     <p id="status" role="status"></p>
@@ -97,13 +91,14 @@
 
     <section id="result" hidden>
       <section class="card">
-        <div class="eyebrow">Axis &amp; Alignment Discipline</div>
-        <h2 class="mt-4">Aligned Time-Series Panels</h2>
+        <div class="eyebrow">Time series</div>
+        <h2 class="mt-4">Historical comparison</h2>
         <p id="mode"></p>
         <p id="note" class="hint"></p>
-        <div id="provenance" class="pair-provenance"></div>
+        <details><summary>Sources and selected vintages</summary><div id="provenance" class="pair-provenance"></div></details>
       </section>
 
+      <div id="charts" class="pair-charts"></div>
       <section id="recessionInfo" class="recession-info" hidden>
         <strong>NBER Business Cycle Dating Context</strong>
         <p id="recessionMeaning"></p>
@@ -116,11 +111,11 @@
         </details>
       </section>
 
-      <div id="charts" class="pair-charts"></div>
+
 
       <section id="scatter" class="pair-scatter">
-        <div class="eyebrow">Exact-Date Bivariate Cross-Section</div>
-        <h2>Scatterplot &amp; Descriptive Sample Statistics</h2>
+        <div class="eyebrow">Matched dates</div>
+        <h2>Correlation and linear fit</h2>
         <p id="scatterSummary" class="text-teal-strong"></p>
         <p id="scatterAxes" class="hint"></p>
 
@@ -156,7 +151,7 @@
       </section>
 
       <section id="rebasing" class="pair-rebasing">
-        <div class="eyebrow">Relative Path Normalization</div>
+        <div class="eyebrow">Common base</div>
         <h2>Common-Base Indexing (Base Period = 100)</h2>
         <p id="rebaseStatus" role="status"></p>
         <div id="rebaseResult" hidden>
