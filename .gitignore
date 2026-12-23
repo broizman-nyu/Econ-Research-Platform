@@ -27,7 +27,6 @@ data/*
 
 # Local Generated Exports
 exports/*
-!exports/.gitkeep
 
 # Optional SQLite database paths and journal files
 *.db
